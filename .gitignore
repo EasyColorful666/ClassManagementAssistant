@@ -55,3 +55,7 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+/.vs/ClassManagementAssistant/CopilotIndices/18.11.1036.60925
+/.vs/ClassManagementAssistant.slnx
+/ClassManagementAssistant/.workbuddy/memory
+/ClassManagementAssistant/Properties/PublishProfiles
