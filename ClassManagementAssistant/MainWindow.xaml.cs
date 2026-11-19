@@ -45,6 +45,45 @@ public partial class MainWindow : Window
                     return;
                 }
 
+                // 验证：添加学生时预设加分/扣分，是否生成初始记录并算进总分
+                if (page == "initdemo")
+                {
+                    var demo = new Models.Student
+                    {
+                        Name = "测试导入生",
+                        StudentNo = "99",
+                        GroupName = "第五小组",
+                        Gender = "女",
+                        AvatarSeed = 5,
+                        CreatedAt = DateTime.Now,
+                        InitPlus = 12,
+                        InitMinus = 3
+                    };
+
+                    var newId = StudentRepository.Add(demo);
+                    var points = ScoreRepository.GetPointStats();
+                    var (plus, minus) = points.TryGetValue(newId, out var p) ? p : (0, 0);
+                    var records = ScoreRepository.GetRecords(studentId: newId);
+                    var total = StudentRepository.GetAll().FirstOrDefault(x => x.Id == newId)?.TotalScore ?? 0;
+
+                    var sb = new System.Text.StringBuilder();
+                    sb.AppendLine($"newId={newId} totalScore={total} plus={plus} minus={minus}");
+                    foreach (var r in records)
+                        sb.AppendLine($"record: {r.Category} {r.RuleName} {r.Delta} {r.Remark}");
+
+                    Directory.CreateDirectory(@"C:\temp\shots");
+                    File.WriteAllText(@"C:\temp\shots\init.txt", sb.ToString());
+
+                    _viewModel.Students.Refresh();
+                    _viewModel.SelectedNav = "students";
+                    Dispatcher.BeginInvoke(() =>
+                    {
+                        SaveVisual(this, "initdemo");
+                        Application.Current.Shutdown();
+                    }, DispatcherPriority.ContextIdle);
+                    return;
+                }
+
                 Window? dialog = page switch
                 {
                     "wizard" => BuildWizardShot(),
