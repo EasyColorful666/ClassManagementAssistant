@@ -1,0 +1,47 @@
+﻿<Application x:Class="ClassManagementAssistant.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ClassManagementAssistant"
+             xmlns:conv="clr-namespace:ClassManagementAssistant.Converters"
+             xmlns:vm="clr-namespace:ClassManagementAssistant.ViewModels"
+             xmlns:views="clr-namespace:ClassManagementAssistant.Views"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/SkinDefault.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml" />
+                <ResourceDictionary Source="Themes/Palette.xaml" />
+                <ResourceDictionary Source="Themes/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- 转换器 -->
+            <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+            <conv:InverseBoolToVisibilityConverter x:Key="InvBoolToVis" />
+            <conv:ZeroToVisibilityConverter x:Key="ZeroToVis" />
+            <conv:ScoreToBrushConverter x:Key="ScoreBrush" />
+            <conv:SignedNumberConverter x:Key="Signed" />
+            <conv:StockTextConverter x:Key="StockText" />
+            <conv:EmptyStringToVisibilityConverter x:Key="EmptyToCollapsed" />
+            <conv:EqualsToVisibilityConverter x:Key="EqToVis" />
+            <conv:NavSelectedConverter x:Key="NavSelected" />
+
+            <!-- 页面映射 -->
+            <DataTemplate DataType="{x:Type vm:StudentsViewModel}">
+                <views:StudentsPage />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:HonorViewModel}">
+                <views:HonorPage />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:RewardsViewModel}">
+                <views:RewardsPage />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:RecordsViewModel}">
+                <views:RecordsPage />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+                <views:SettingsPage />
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

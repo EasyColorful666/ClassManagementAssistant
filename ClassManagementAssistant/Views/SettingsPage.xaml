@@ -1,0 +1,200 @@
+<UserControl x:Class="ClassManagementAssistant.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="1000"
+             FontFamily="{StaticResource Font.Ui}">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="RuleItem">
+            <Border Background="#FBFCFE" CornerRadius="10" Padding="10,7" Margin="0,0,0,5"
+                    BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="30" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="46" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="{Binding Icon}" FontSize="15" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{StaticResource Brush.TextPrimary}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Delta, Converter={StaticResource Signed}}"
+                               FontSize="13" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Right"
+                               Foreground="{Binding Delta, Converter={StaticResource ScoreBrush}}" />
+
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="8,0,0,0">
+                        <Button Content="改" Style="{StaticResource Btn.Chip}" Width="34" Padding="0" Height="26"
+                                Command="{Binding DataContext.EditRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}" />
+                        <Button Content="删" Style="{StaticResource Btn.Chip}" Width="34" Padding="0" Height="26"
+                                Margin="4,0,0,0"
+                                Command="{Binding DataContext.DeleteRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1080" HorizontalAlignment="Left">
+
+            <!-- 班级信息 -->
+            <Border Style="{StaticResource Card}" Padding="22,18" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="班级信息" Style="{StaticResource T.Section}" />
+                    <TextBlock Text="显示在左侧导航和导出的报表标题中" Style="{StaticResource T.Caption}" Margin="0,4,0,0" />
+
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="班级名称" Style="{StaticResource T.Caption}" Margin="2,0,0,6" />
+                            <TextBox Style="{StaticResource Input}" Tag="例如：三年二班"
+                                     Text="{Binding ClassName, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="班主任 / 操作人" Style="{StaticResource T.Caption}" Margin="2,0,0,6" />
+                            <TextBox Style="{StaticResource Input}" Tag="例如：王老师"
+                                     Text="{Binding TeacherName, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="3" VerticalAlignment="Bottom" Orientation="Horizontal">
+                            <Button Content="保存" Style="{StaticResource Btn.Primary}" Width="86" Margin="16,0,0,0"
+                                    Command="{Binding SaveCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="{Binding SavedTip}" Style="{StaticResource T.Caption}" Margin="2,10,0,0"
+                               Foreground="{StaticResource Brush.Success}" />
+                </StackPanel>
+            </Border>
+
+            <!-- 加减分规则 -->
+            <Border Style="{StaticResource Card}" Padding="22,18" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="加减分规则" Style="{StaticResource T.Section}" />
+                    <TextBlock Text="这些预设项会出现在加减分面板里，可自由增删改" Style="{StaticResource T.Caption}"
+                               Margin="0,4,0,0" />
+
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 表扬 -->
+                        <StackPanel Grid.Column="0">
+                            <Grid Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="7" Height="7" CornerRadius="4" Background="{StaticResource Brush.Success}"
+                                            VerticalAlignment="Center" />
+                                    <TextBlock Text="表扬" FontSize="13.5" FontWeight="SemiBold" Margin="7,0,0,0"
+                                               VerticalAlignment="Center"
+                                               Foreground="{StaticResource Brush.TextPrimary}" />
+                                </StackPanel>
+                                <Button Content="+ 添加" Style="{StaticResource Btn.Chip}" HorizontalAlignment="Right"
+                                        Command="{Binding AddRuleCommand}" CommandParameter="表扬" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding PraiseRules}" ItemTemplate="{StaticResource RuleItem}" />
+                        </StackPanel>
+
+                        <!-- 待改进 -->
+                        <StackPanel Grid.Column="2">
+                            <Grid Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="7" Height="7" CornerRadius="4" Background="{StaticResource Brush.Danger}"
+                                            VerticalAlignment="Center" />
+                                    <TextBlock Text="待改进" FontSize="13.5" FontWeight="SemiBold" Margin="7,0,0,0"
+                                               VerticalAlignment="Center"
+                                               Foreground="{StaticResource Brush.TextPrimary}" />
+                                </StackPanel>
+                                <Button Content="+ 添加" Style="{StaticResource Btn.Chip}" HorizontalAlignment="Right"
+                                        Command="{Binding AddRuleCommand}" CommandParameter="待改进" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding ImproveRules}" ItemTemplate="{StaticResource RuleItem}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 数据管理 -->
+            <Border Style="{StaticResource Card}" Padding="22,18" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="数据管理" Style="{StaticResource T.Section}" />
+                    <TextBlock Text="所有数据都保存在本机，建议每周备份一次" Style="{StaticResource T.Caption}"
+                               Margin="0,4,0,0" />
+
+                    <Border Background="#FBFCFE" CornerRadius="12" Padding="14,10" Margin="0,14,0,0"
+                            BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="数据库位置（班级数据）" Style="{StaticResource T.Caption}" />
+                            <TextBlock Text="{Binding DataPath}" FontSize="12.5" Margin="0,4,0,0"
+                                       Foreground="{StaticResource Brush.TextPrimary}" TextWrapping="Wrap" />
+                            <TextBlock Text="配置文件位置（班级名称、老师姓名等设置）" Style="{StaticResource T.Caption}"
+                                       Margin="0,10,0,0" />
+                            <TextBlock Text="{Binding ConfigPath}" FontSize="12.5" Margin="0,4,0,0"
+                                       Foreground="{StaticResource Brush.TextPrimary}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 按钮多，用 WrapPanel：窗口窄时自动换行，不会把最后一个按钮挤出去 -->
+                    <WrapPanel Margin="0,14,0,0">
+                        <Button Content="导出 Excel 报表" Style="{StaticResource Btn.Primary}"
+                                Margin="0,0,8,8" Command="{Binding ExportExcelCommand}" />
+                        <Button Content="备份数据与配置" Style="{StaticResource Btn.Ghost}"
+                                Margin="0,0,8,8" Command="{Binding BackupDatabaseCommand}" />
+                        <Button Content="打开数据目录" Style="{StaticResource Btn.Ghost}"
+                                Margin="0,0,8,8" Command="{Binding OpenDataFolderCommand}" />
+                        <Button Content="按流水重算积分" Style="{StaticResource Btn.Ghost}"
+                                Margin="0,0,8,8" Command="{Binding RecalculateCommand}" />
+                        <Button Content="清空全部数据" Style="{StaticResource Btn.Danger}"
+                                Margin="0,0,8,8" Command="{Binding ClearAllDataCommand}" />
+                    </WrapPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <TextBlock Style="{StaticResource T.Caption}">
+                            <Run Text="当前共 " />
+                            <Run Text="{Binding StudentCount, Mode=OneWay}" FontWeight="Bold" />
+                            <Run Text=" 名学生、" />
+                            <Run Text="{Binding RecordCount, Mode=OneWay}" FontWeight="Bold" />
+                            <Run Text=" 条积分记录" />
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 关于 -->
+            <Border Style="{StaticResource Card}" Padding="22,18" Margin="0,0,0,4">
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Text="关于" Style="{StaticResource T.Section}" />
+                        <TextBlock Style="{StaticResource T.Caption}" Margin="0,6,0,0">
+                            <Run Text="班级管理助手 · 本地版 " />
+                            <Run Text="{Binding Version, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Text="C# · WPF · HandyControl · SQLite · ClosedXML · JSON 配置　—　完全离线，数据只保存在本机"
+                                   Style="{StaticResource T.Caption}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" Width="42" Height="42"
+                            CornerRadius="14" Background="{StaticResource Brush.PrimaryGradient}">
+                        <TextBlock Text="班" Foreground="White" FontSize="18" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

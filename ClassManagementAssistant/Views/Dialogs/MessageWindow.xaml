@@ -1,0 +1,36 @@
+<Window x:Class="ClassManagementAssistant.Views.Dialogs.MessageWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="提示"
+        Width="440" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize"
+        FontFamily="{StaticResource Font.Ui}">
+
+    <Border Margin="26" CornerRadius="20" Background="White" Effect="{StaticResource Shadow.Soft}">
+        <StackPanel Margin="26,22,26,20">
+            <Grid>
+                <StackPanel Orientation="Horizontal">
+                    <Border x:Name="AccentDot" Width="8" Height="8" CornerRadius="4"
+                            Background="{StaticResource Brush.Primary}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TitleText" Text="提示" FontSize="16" FontWeight="SemiBold" Margin="9,0,0,0"
+                               VerticalAlignment="Center" Foreground="{StaticResource Brush.TextPrimary}" />
+                </StackPanel>
+                <Button x:Name="CloseButton" Content="✕" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Width="26" Height="26" FontSize="12" Cursor="Hand" Click="OnCancel"
+                        Foreground="{StaticResource Brush.TextSecondary}" Background="Transparent"
+                        BorderThickness="0" />
+            </Grid>
+
+            <TextBlock x:Name="MessageText" Margin="0,14,0,0" FontSize="13.5" LineHeight="23"
+                       TextWrapping="Wrap" Foreground="{StaticResource Brush.TextSecondary}" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                <Button x:Name="CancelButton" Content="取消" Style="{StaticResource Btn.Ghost}" Width="92" Height="36"
+                        Margin="0,0,10,0" Click="OnCancel" />
+                <Button x:Name="OkButton" Content="确定" Style="{StaticResource Btn.Primary}" Width="92" Height="36"
+                        Click="OnOk" IsDefault="True" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

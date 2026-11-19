@@ -1,0 +1,279 @@
+<UserControl x:Class="ClassManagementAssistant.Views.HonorPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="1000"
+             FontFamily="{StaticResource Font.Ui}">
+
+    <UserControl.Resources>
+        <!-- 领奖台卡片 -->
+        <Style x:Key="PodiumCard" TargetType="Border">
+            <Setter Property="Width" Value="196" />
+            <Setter Property="Height" Value="270" />
+            <Setter Property="Margin" Value="9,0" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 时间范围 + 概览 -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton Content="总榜" Style="{StaticResource ChipRadio}" GroupName="Period"
+                             IsChecked="{Binding SelectedPeriod, Converter={StaticResource NavSelected}, ConverterParameter=总榜, Mode=TwoWay}" />
+                <RadioButton Content="本月" Style="{StaticResource ChipRadio}" GroupName="Period"
+                             IsChecked="{Binding SelectedPeriod, Converter={StaticResource NavSelected}, ConverterParameter=本月, Mode=TwoWay}" />
+                <RadioButton Content="本周" Style="{StaticResource ChipRadio}" GroupName="Period"
+                             IsChecked="{Binding SelectedPeriod, Converter={StaticResource NavSelected}, ConverterParameter=本周, Mode=TwoWay}" />
+                <RadioButton Content="今日" Style="{StaticResource ChipRadio}" GroupName="Period"
+                             IsChecked="{Binding SelectedPeriod, Converter={StaticResource NavSelected}, ConverterParameter=今日, Mode=TwoWay}" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock Text="{Binding PeriodCaption}" Style="{StaticResource T.Caption}" VerticalAlignment="Center"
+                           Margin="0,0,16,0" />
+                <Border Background="White" CornerRadius="16" Padding="12,7" BorderBrush="{StaticResource Brush.Border}"
+                        BorderThickness="1">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="最高分" Style="{StaticResource T.Caption}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding TopScore}" FontWeight="Bold" FontSize="14" Margin="5,0,0,0"
+                                   Foreground="{StaticResource Brush.Accent}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+                <Border Background="White" CornerRadius="16" Padding="12,7" Margin="8,0,0,0"
+                        BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="平均分" Style="{StaticResource T.Caption}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding AverageScore}" FontWeight="Bold" FontSize="14" Margin="5,0,0,0"
+                                   Foreground="{StaticResource Brush.Primary}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+                <Border Background="White" CornerRadius="16" Padding="12,7" Margin="8,0,0,0"
+                        BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="上榜" Style="{StaticResource T.Caption}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding ParticipantCount}" FontWeight="Bold" FontSize="14" Margin="5,0,0,0"
+                                   Foreground="{StaticResource Brush.TextPrimary}" VerticalAlignment="Center" />
+                        <TextBlock Text="人" Style="{StaticResource T.Caption}" VerticalAlignment="Center" Margin="2,0,0,0" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- 领奖台 -->
+        <Border Grid.Row="1" CornerRadius="24" Padding="10,8,10,0" Margin="0,0,0,18" HorizontalAlignment="Center"
+                Background="#FBFCFF" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+            <ItemsControl ItemsSource="{Binding Podium}" HorizontalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border>
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource PodiumCard}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Rank}" Value="1">
+                                            <Setter Property="Height" Value="300" />
+                                            <Setter Property="Background">
+                                                <Setter.Value>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                        <GradientStop Color="#FFF6DE" Offset="0" />
+                                                        <GradientStop Color="#FFFFFF" Offset="0.55" />
+                                                    </LinearGradientBrush>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Setter Property="BorderBrush" Value="#FFD07A" />
+                                            <Setter Property="Effect" Value="{StaticResource Shadow.Soft}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Rank}" Value="2">
+                                            <Setter Property="Background" Value="#F7F9FF" />
+                                            <Setter Property="BorderBrush" Value="#DCE3F8" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Rank}" Value="3">
+                                            <Setter Property="Background" Value="#FFF7F0" />
+                                            <Setter Property="BorderBrush" Value="#F7DCC6" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+
+                            <StackPanel VerticalAlignment="Center" Margin="0,14">
+                                <!-- 名次徽章：金 / 银 / 铜 -->
+                                <Border Width="34" Height="34" CornerRadius="17" HorizontalAlignment="Center">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background">
+                                                <Setter.Value>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                        <GradientStop Color="#FFD46B" Offset="0" />
+                                                        <GradientStop Color="#F2A100" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Rank}" Value="2">
+                                                    <Setter Property="Background">
+                                                        <Setter.Value>
+                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                                <GradientStop Color="#D5DEEC" Offset="0" />
+                                                                <GradientStop Color="#A9B7CC" Offset="1" />
+                                                            </LinearGradientBrush>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Rank}" Value="3">
+                                                    <Setter Property="Background">
+                                                        <Setter.Value>
+                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                                <GradientStop Color="#EFB98C" Offset="0" />
+                                                                <GradientStop Color="#C97A45" Offset="1" />
+                                                            </LinearGradientBrush>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding RankText}" Foreground="White" FontSize="15"
+                                               FontWeight="Bold" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+
+                                <Border Width="84" Height="84" CornerRadius="42"
+                                        HorizontalAlignment="Center" Margin="0,8,0,0"
+                                        Background="{Binding AvatarBrush}">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#4A90E2" BlurRadius="14" ShadowDepth="2"
+                                                          Direction="270" Opacity="0.18" />
+                                    </Border.Effect>
+                                    <TextBlock Text="{Binding Initial}" Foreground="White" FontSize="32"
+                                               FontWeight="Bold" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+
+                                <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="Bold" Margin="0,12,0,0"
+                                           HorizontalAlignment="Center" MaxWidth="160"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{StaticResource Brush.TextPrimary}" />
+                                <TextBlock Text="{Binding GroupText}" Style="{StaticResource T.Caption}"
+                                           HorizontalAlignment="Center" Margin="0,3,0,0" />
+
+                                <Border CornerRadius="12" Padding="16,5" Margin="0,12,0,0" HorizontalAlignment="Center"
+                                        Background="{StaticResource Brush.AccentGradient}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Score}" Foreground="White" FontSize="19"
+                                                   FontWeight="Bold" />
+                                        <TextBlock Text="分" Foreground="#FFEAF2" FontSize="11" Margin="2,5,0,0"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <!-- 完整排行 -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="16,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Margin="10,0,10,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="60" />
+                        <ColumnDefinition Width="50" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="96" />
+                        <ColumnDefinition Width="96" />
+                        <ColumnDefinition Width="120" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="排名" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="学生" Style="{StaticResource T.Caption}" />
+                    <TextBlock Grid.Column="3" Text="表扬" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Text="待改进" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="5" Text="积分" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Ranking}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#FBFCFE" CornerRadius="12" Padding="10,9" Margin="0,0,0,7"
+                                        BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="60" />
+                                            <ColumnDefinition Width="50" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="96" />
+                                            <ColumnDefinition Width="96" />
+                                            <ColumnDefinition Width="120" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Grid.Column="0" Width="30" Height="30" CornerRadius="15"
+                                                Background="{StaticResource Brush.PrimarySoft}" HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Rank}" FontSize="13" FontWeight="Bold"
+                                                       Foreground="{StaticResource Brush.Primary}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+
+                                        <Border Grid.Column="1" Width="38" Height="38" CornerRadius="19"
+                                                VerticalAlignment="Center" Background="{Binding AvatarBrush}">
+                                            <TextBlock Text="{Binding Initial}" Foreground="White" FontSize="15"
+                                                       FontWeight="Bold" HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="6,0,0,0">
+                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource Brush.TextPrimary}" />
+                                            <TextBlock Text="{Binding GroupText}" Style="{StaticResource T.Caption}"
+                                                       Margin="0,5,0,0" />
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="3" Text="{Binding PraiseCount}" FontSize="13"
+                                                   Foreground="#22C08A" HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="4" Text="{Binding ImproveCount}" FontSize="13"
+                                                   Foreground="#FF5F6D" HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+
+                                        <TextBlock Grid.Column="5" Text="{Binding Score}" FontSize="16" FontWeight="Bold"
+                                                   Foreground="{StaticResource Brush.Accent}" HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <TextBlock Grid.Row="1" Text="还没有学生上榜，先去给学生加分吧～" Style="{StaticResource T.Body}"
+                           Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding ParticipantCount, Converter={StaticResource ZeroToVis}}" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

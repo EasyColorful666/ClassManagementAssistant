@@ -1,0 +1,312 @@
+<UserControl x:Class="ClassManagementAssistant.Views.StudentsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="1000"
+             FontFamily="{StaticResource Font.Ui}">
+
+    <UserControl.Resources>
+        <!-- 学生卡片：动物头像泡泡 + 黄色分数条 + 姓名 -->
+        <Style x:Key="StudentCard" TargetType="Button">
+            <Setter Property="Width" Value="108" />
+            <Setter Property="Height" Value="152" />
+            <Setter Property="Margin" Value="2,0,10,10" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1" />
+                            </Grid.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Top" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="1.06" ScaleY="1.06" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 卡片内容 -->
+        <DataTemplate x:Key="StudentCardContent">
+            <StackPanel Width="104" HorizontalAlignment="Center">
+                <Grid Width="92" Height="92" HorizontalAlignment="Center">
+                    <!-- 选中光环 -->
+                    <Ellipse x:Name="Ring" Width="91" Height="91" Stroke="{StaticResource Brush.Primary}"
+                             StrokeThickness="2.5" Visibility="Collapsed" Fill="#F0F8FF" />
+
+                    <!-- 头像泡泡：纯色底 + 姓名首字 -->
+                    <Border x:Name="Bubble" Width="84" Height="84" CornerRadius="42"
+                            Background="{Binding AvatarBrush}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#9DB2CC" BlurRadius="10" ShadowDepth="1.5"
+                                              Direction="270" Opacity="0.25" />
+                        </Border.Effect>
+                        <TextBlock Text="{Binding Initial}" Foreground="White" FontSize="32" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <!-- 多选勾 -->
+                    <Border x:Name="Check" Width="22" Height="22" CornerRadius="11" HorizontalAlignment="Right"
+                            VerticalAlignment="Top" Margin="0,2,2,0" Background="White"
+                            BorderBrush="{StaticResource Brush.Border}" BorderThickness="1.5"
+                            Visibility="Collapsed">
+                        <Path x:Name="CheckGlyph" Width="10" Height="10" Stretch="Uniform" Stroke="White"
+                              StrokeThickness="2.2" Visibility="Collapsed" StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round" Data="M1,5.4 L4.2,8.6 L10,1.8" />
+                    </Border>
+                </Grid>
+
+                <!-- 分数条：左加分 / 中总分 / 右减分 -->
+                <Border Width="92" Height="20" CornerRadius="10" Background="{StaticResource Brush.ScoreStrip}"
+                        Margin="0,3,0,0" HorizontalAlignment="Center">
+                    <Grid Margin="9,0">
+                        <TextBlock Text="{Binding PraiseText}" FontSize="10.5" FontWeight="SemiBold"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center" Foreground="#22C08A" />
+                        <TextBlock Text="{Binding TotalScore}" FontSize="12" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{Binding TotalScore, Converter={StaticResource ScoreBrush}}" />
+                        <TextBlock Text="{Binding ImproveText}" FontSize="10.5" FontWeight="SemiBold"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#FF5F6D" />
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="{Binding Name}" FontSize="13" HorizontalAlignment="Center" Margin="0,7,0,0"
+                           TextTrimming="CharacterEllipsis" MaxWidth="104"
+                           Foreground="{StaticResource Brush.TextPrimary}" />
+            </StackPanel>
+        </DataTemplate>
+        <!-- 姓氏索引按钮 -->
+        <Style x:Key="SurnameChip" TargetType="Button">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="MinWidth" Value="58" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontFamily" Value="{StaticResource Font.Ui}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextPrimary}" />
+            <Setter Property="Background" Value="#F7F9FC" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="10" Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+                                Padding="{TemplateBinding Padding}">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Surname}" FontSize="13.5" FontWeight="SemiBold"
+                                           Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding CountText}" FontSize="10.5" Margin="5,1,0,0" Opacity="0.75"
+                                           Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#EEF5FF" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Primary}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 轻量工具条 -->
+        <Grid Grid.Row="0" Margin="2,0,2,10">
+            <StackPanel Orientation="Horizontal">
+                <TextBox x:Name="SearchBox" Width="210" Height="34" Style="{StaticResource Input}" Tag="搜索姓名或学号"
+                         Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged, Delay=300}" />
+                <ComboBox Width="118" Height="34" Margin="8,0,0,0" ItemsSource="{Binding Groups}"
+                          SelectedItem="{Binding SelectedGroup}" VerticalContentAlignment="Center"
+                          FontSize="12.5" Padding="10,0" />
+                <Button Content="批量选择" Style="{StaticResource Btn.Ghost}" Height="34" Margin="8,0,0,0"
+                        Command="{Binding ToggleSelectModeCommand}" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="批量导入" Style="{StaticResource Btn.Ghost}" Height="34"
+                        Command="{Binding BatchImportCommand}" />
+                <Button Style="{StaticResource Btn.Primary}" Height="34" Margin="8,0,0,0"
+                        Command="{Binding AddStudentCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Width="11" Height="11" Stretch="Uniform" Stroke="White" StrokeThickness="2"
+                              StrokeStartLineCap="Round" Data="M8,1 V15 M1,8 H15" VerticalAlignment="Center" />
+                        <TextBlock Text="添加学生" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="12.5" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- 多选工具栏 -->
+        <Border Grid.Row="1" CornerRadius="14" Padding="16,7" Margin="0,0,0,10"
+                Background="{StaticResource Brush.PrimarySoft}"
+                Visibility="{Binding IsSelectMode, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="批量选择模式" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource Brush.Primary}" VerticalAlignment="Center" />
+                    <TextBlock Text="已选" FontSize="12" Foreground="{StaticResource Brush.TextSecondary}"
+                               Margin="14,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding SelectedCount}" FontSize="15" FontWeight="Bold" Margin="5,0"
+                               Foreground="{StaticResource Brush.Primary}" VerticalAlignment="Center" />
+                    <TextBlock Text="人" FontSize="12" Foreground="{StaticResource Brush.TextSecondary}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="全选" Style="{StaticResource Btn.Chip}" BorderBrush="{StaticResource Brush.Primary}"
+                            BorderThickness="1" Margin="0,0,8,0" Command="{Binding SelectAllCommand}" />
+                    <Button Content="清空" Style="{StaticResource Btn.Chip}" BorderBrush="{StaticResource Brush.Border}"
+                            BorderThickness="1" Margin="0,0,8,0" Command="{Binding ClearSelectionCommand}" />
+                    <Button Content="批量加减分" Style="{StaticResource Btn.Primary}" Height="30" Padding="14,0"
+                            FontSize="12" Command="{Binding BatchScoreCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 学生区 + 右侧姓氏查找栏 -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Students}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource StudentCard}"
+                                        ContentTemplate="{StaticResource StudentCardContent}"
+                                        Content="{Binding}"
+                                        Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        Command="{Binding DataContext.OpenScoreCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}">
+                                    <Button.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="加 / 减分"
+                                                      Command="{Binding PlacementTarget.Tag.OpenScoreCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                      CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                            <MenuItem Header="编辑学生"
+                                                      Command="{Binding PlacementTarget.Tag.EditStudentCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                      CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                            <Separator />
+                                            <MenuItem Header="删除学生"
+                                                      Command="{Binding PlacementTarget.Tag.DeleteStudentCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                      CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- 空状态 -->
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                            Visibility="{Binding Students.Count, Converter={StaticResource ZeroToVis}}">
+                    <Border Width="88" Height="88" CornerRadius="44" Background="{StaticResource Brush.AvatarBubble}"
+                            HorizontalAlignment="Center" BorderBrush="{StaticResource Brush.AvatarBubbleBorder}"
+                            BorderThickness="2">
+                        <TextBlock Text="🐣" FontSize="40" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="{Binding EmptyHint}" Style="{StaticResource T.Body}" Margin="0,16,0,0"
+                               Foreground="{StaticResource Brush.TextSecondary}" TextAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
+                        <Button Content="添加学生" Style="{StaticResource Btn.Primary}" Command="{Binding AddStudentCommand}" />
+                        <Button Content="批量导入名单" Style="{StaticResource Btn.Ghost}" Margin="10,0,0,0"
+                                Command="{Binding BatchImportCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- ======== 右侧：按姓氏查找（A→Z） ======== -->
+            <Border Grid.Column="1" Width="248" Margin="16,0,0,0" CornerRadius="18" Background="White"
+                    BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" Effect="{StaticResource Shadow.Soft}"
+                    Visibility="{Binding IsSurnamePanelOpen, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 头部 -->
+                    <Grid Margin="16,14,10,10">
+                        <StackPanel>
+                            <TextBlock Text="按姓氏查找" FontSize="14.5" FontWeight="Bold"
+                                       Foreground="{StaticResource Brush.TextPrimary}" />
+                            <TextBlock Text="{Binding SurnameSummary}" Style="{StaticResource T.Caption}"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <Button Content="清除" Style="{StaticResource Btn.Ghost}" Height="26" FontSize="11.5"
+                                    Padding="8,0" VerticalAlignment="Center"
+                                    Command="{Binding ClearSurnameCommand}"
+                                    Visibility="{Binding HasSurnameFilter, Converter={StaticResource BoolToVis}}" />
+                            <Button Content="✕" Width="26" Height="26" FontSize="11" Cursor="Hand" Margin="4,0,0,0"
+                                    Background="Transparent" BorderThickness="0"
+                                    Foreground="{StaticResource Brush.TextSecondary}"
+                                    Command="{Binding CloseSurnamePanelCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 姓氏索引（按首字母 A→Z 分组） -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="16,0,10,14">
+                        <ItemsControl ItemsSource="{Binding SurnameGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,6">
+                                        <TextBlock Text="{Binding Letter}" FontSize="11.5" FontWeight="Bold"
+                                                   Foreground="{StaticResource Brush.Primary}"
+                                                   Margin="2,2,0,8" />
+                                        <ItemsControl ItemsSource="{Binding Items}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource SurnameChip}"
+                                                            Command="{Binding DataContext.PickSurnameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
