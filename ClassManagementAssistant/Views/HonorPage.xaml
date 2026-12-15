@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:svc="clr-namespace:ClassManagementAssistant.Services"
              mc:Ignorable="d"
              d:DesignHeight="700" d:DesignWidth="1000"
              FontFamily="{StaticResource Font.Ui}">
@@ -214,7 +215,7 @@
                     <TextBlock Grid.Column="5" Text="积分" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
                 </Grid>
 
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" svc:ScrollPan.Enabled="True">
                     <ItemsControl ItemsSource="{Binding Ranking}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

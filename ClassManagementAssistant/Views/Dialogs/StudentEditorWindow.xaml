@@ -28,8 +28,8 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="学号" Style="{StaticResource T.Caption}" Margin="2,0,0,6" />
-                    <TextBox x:Name="NoBox" Style="{StaticResource Input}" Tag="选填" />
+                    <TextBlock Text="小组 / 小队（选填）" Style="{StaticResource T.Caption}" Margin="2,0,0,6" />
+                    <TextBox x:Name="GroupBox" Style="{StaticResource Input}" Tag="例如：第三小组" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="2">
@@ -42,9 +42,6 @@
                     </StackPanel>
                 </StackPanel>
             </Grid>
-
-            <TextBlock Text="小组 / 小队（选填，用于分组统计）" Style="{StaticResource T.Caption}" Margin="2,14,0,6" />
-            <TextBox x:Name="GroupBox" Style="{StaticResource Input}" Tag="例如：第三小组" />
 
             <!-- 预设积分：仅「添加学生」时出现，便于从班级优化大师同步已有分数 -->
             <StackPanel x:Name="InitScorePanel">

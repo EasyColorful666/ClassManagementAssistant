@@ -5,8 +5,8 @@ namespace ClassManagementAssistant.Services;
 
 /// <summary>
 /// 学生名单文本解析（首次向导、批量导入共用）。
-/// 每行：姓名 [学号] [小组] [+加分] [-扣分]
-/// 带 + / - 前缀的数字识别为预设积分，避免和纯数字学号混淆。
+/// 每行：姓名 [小组] [+加分] [-扣分]
+/// 带 + / - 前缀的数字识别为预设积分，避免和纯数字小组号混淆。
 /// </summary>
 public static class StudentListParser
 {
@@ -61,8 +61,7 @@ public static class StudentListParser
             list.Add(new Student
             {
                 Name = parts[0],
-                StudentNo = fields.Count > 0 ? fields[0] : string.Empty,
-                GroupName = fields.Count > 1 ? fields[1] : string.Empty,
+                GroupName = fields.Count > 0 ? fields[0] : string.Empty,
                 Gender = "男",
                 AvatarSeed = seed++ % AvatarPalette.Count,
                 CreatedAt = DateTime.Now,

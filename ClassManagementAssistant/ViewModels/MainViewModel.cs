@@ -12,6 +12,7 @@ public partial class MainViewModel : ObservableObject
     public RewardsViewModel Rewards { get; } = new();
     public RecordsViewModel Records { get; } = new();
     public SettingsViewModel Settings { get; } = new();
+    public DictationViewModel Dictation { get; } = new();
 
     [ObservableProperty]
     private string _selectedNav = "students";
@@ -62,7 +63,12 @@ public partial class MainViewModel : ObservableObject
         ClassHeader = $"{ClassName}（{StudentRepository.Count()} 名学生）";
     }
 
-    partial void OnSelectedNavChanged(string value) => ApplyNavigation(value);
+    partial void OnSelectedNavChanged(string value)
+    {
+        // 离开听写页就别让语音在后台继续响
+        if (value != "dictation") Dictation.Suspend();
+        ApplyNavigation(value);
+    }
 
     [RelayCommand]
     private void Navigate(string? nav) => SelectedNav = string.IsNullOrWhiteSpace(nav) ? "students" : nav;
@@ -91,8 +97,6 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OpenTimer() => Dialogs.OpenTimer();
 
-    [RelayCommand]
-    private void SeatMap() => Dialogs.ShowSeatMap();
 
     /// <summary>顶栏铅笔按钮：修改班级名称与班主任</summary>
     [RelayCommand]
@@ -138,6 +142,12 @@ public partial class MainViewModel : ObservableObject
                 PageTitle = "设置";
                 PageSubtitle = "班级信息、加减分规则与数据管理";
                 Settings.Refresh();
+                break;
+            case "dictation":
+                CurrentPage = Dictation;
+                PageTitle = "单词听写";
+                PageSubtitle = "人教版词表，自动朗读，触屏也能用";
+                Dictation.Refresh();
                 break;
             default:
                 CurrentPage = Students;

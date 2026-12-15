@@ -6,19 +6,49 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <!-- 托盘图标用 WinForms 的 NotifyIcon（WPF 自身没有托盘控件） -->
+    <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>ClassManagementAssistant</RootNamespace>
     <AssemblyName>ClassManagementAssistant</AssemblyName>
-    <Version>1.0.4</Version>
+    <Version>1.2.4</Version>
     <Product>班级管理助手</Product>
     <AssemblyTitle>班级管理助手</AssemblyTitle>
     <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <!-- exe / 任务栏 / 资源管理器里显示的程序图标 -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!--
+      单文件发布时，WPF 的渲染库（wpfgfx / PresentationNative / D3DCompiler）和 SQLite 的
+      e_sqlite3.dll 默认是**外置**的，只拷 exe 到别的电脑会立刻 DllNotFoundException 直接退出，
+      双击看起来就是"没反应"。打开这个开关把它们一起塞进 exe，拷一个文件就能跑。
+    -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
+
+  <!-- WinForms 打开后会隐式引入这两个命名空间，会和 WPF 的 MessageBox / Application 等撞名，这里去掉 -->
+  <ItemGroup>
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\app.ico" />
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <!-- 听写用的教材词表 / 读音表：原样放在 exe 旁边的 dictation/ 目录，方便老师自己改 -->
+  <ItemGroup>
+    <Content Include="dictation\**\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="HandyControl" Version="3.5.1" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
     <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <!-- 听写兜底语音：没装 Piper 语音包时用 Windows 自带的 SAPI -->
+    <PackageReference Include="System.Speech" Version="9.0.0" />
   </ItemGroup>
 
 </Project>

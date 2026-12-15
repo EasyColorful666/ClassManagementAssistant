@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:svc="clr-namespace:ClassManagementAssistant.Services"
              mc:Ignorable="d"
              d:DesignHeight="700" d:DesignWidth="1000"
              FontFamily="{StaticResource Font.Ui}">
@@ -86,7 +87,35 @@
                            TextTrimming="CharacterEllipsis" MaxWidth="104"
                            Foreground="{StaticResource Brush.TextPrimary}" />
             </StackPanel>
+
+            <DataTemplate.Triggers>
+                <!-- 批量选择模式：每张卡片右上角都露出勾选框，没勾的是空心圆 -->
+                <DataTrigger Value="True"
+                             Binding="{Binding DataContext.IsSelectMode, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                    <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+
+                <!-- 勾上了：勾选框实心打勾，头像外面套一圈高亮环 -->
+                <DataTrigger Value="True" Binding="{Binding IsSelected}">
+                    <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Check" Property="Background" Value="{StaticResource Brush.Primary}" />
+                    <Setter TargetName="Check" Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                    <Setter TargetName="CheckGlyph" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
+        <!-- 批量选择开关：进入模式后按钮变成「退出选择」 -->
+        <Style x:Key="SelectModeButton" TargetType="Button" BasedOn="{StaticResource Btn.Ghost}">
+            <Setter Property="Content" Value="批量选择" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelectMode}" Value="True">
+                    <Setter Property="Content" Value="退出选择" />
+                    <Setter Property="Foreground" Value="{StaticResource Brush.Primary}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <!-- 姓氏索引按钮 -->
         <Style x:Key="SurnameChip" TargetType="Button">
             <Setter Property="Height" Value="32" />
@@ -137,12 +166,12 @@
         <!-- 轻量工具条 -->
         <Grid Grid.Row="0" Margin="2,0,2,10">
             <StackPanel Orientation="Horizontal">
-                <TextBox x:Name="SearchBox" Width="210" Height="34" Style="{StaticResource Input}" Tag="搜索姓名或学号"
+                <TextBox x:Name="SearchBox" Width="210" Height="34" Style="{StaticResource Input}" Tag="搜索姓名"
                          Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged, Delay=300}" />
-                <ComboBox Width="118" Height="34" Margin="8,0,0,0" ItemsSource="{Binding Groups}"
+                <ComboBox x:Name="GroupFilter" Width="118" Height="34" Margin="8,0,0,0" ItemsSource="{Binding Groups}"
                           SelectedItem="{Binding SelectedGroup}" VerticalContentAlignment="Center"
                           FontSize="12.5" Padding="10,0" />
-                <Button Content="批量选择" Style="{StaticResource Btn.Ghost}" Height="34" Margin="8,0,0,0"
+                <Button Style="{StaticResource SelectModeButton}" Height="34" Margin="8,0,0,0"
                         Command="{Binding ToggleSelectModeCommand}" />
             </StackPanel>
 
@@ -194,7 +223,9 @@
             </Grid.ColumnDefinitions>
 
             <Grid Grid.Column="0">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer x:Name="StudentScroll"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              svc:ScrollPan.Enabled="True">
                     <ItemsControl ItemsSource="{Binding Students}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -278,7 +309,8 @@
                     </Grid>
 
                     <!-- 姓氏索引（按首字母 A→Z 分组） -->
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="16,0,10,14">
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="16,0,10,14"
+                                  svc:ScrollPan.Enabled="True">
                         <ItemsControl ItemsSource="{Binding SurnameGroups}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

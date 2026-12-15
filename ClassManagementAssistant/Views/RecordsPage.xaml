@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:svc="clr-namespace:ClassManagementAssistant.Services"
              mc:Ignorable="d"
              d:DesignHeight="700" d:DesignWidth="1000"
              FontFamily="{StaticResource Font.Ui}">
@@ -98,7 +99,7 @@
                     <TextBlock Grid.Column="6" Text="操作" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
                 </Grid>
 
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" svc:ScrollPan.Enabled="True">
                     <ItemsControl ItemsSource="{Binding Records}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -121,8 +122,6 @@
                                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding StudentName}" FontSize="13" FontWeight="SemiBold"
                                                        Foreground="{StaticResource Brush.TextPrimary}" />
-                                            <TextBlock Text="{Binding StudentNo}" Style="{StaticResource T.Caption}"
-                                                       Margin="6,1,0,0" VerticalAlignment="Center" />
                                         </StackPanel>
 
                                         <Border Grid.Column="2" CornerRadius="10" Padding="9,2" HorizontalAlignment="Center"

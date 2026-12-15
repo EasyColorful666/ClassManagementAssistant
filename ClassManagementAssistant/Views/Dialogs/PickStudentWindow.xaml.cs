@@ -41,8 +41,7 @@ public partial class PickStudentWindow : Window
         }
 
         StudentList.ItemsSource = _all
-            .Where(s => s.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-                        || s.StudentNo.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+            .Where(s => s.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase))
             .ToList();
     }
 

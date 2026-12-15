@@ -94,7 +94,7 @@
 
                     <TextBlock x:Name="StudentCountText" Style="{StaticResource T.Caption}" Margin="2,8,0,0"
                                Text="还没有输入学生" />
-                    <TextBlock Text="支持「姓名 学号 小组」「姓名,学号,小组」，后两项可省略。"
+                    <TextBlock Text="支持「姓名 小组」「姓名,小组」，小组可省略。"
                                Style="{StaticResource T.Caption}" TextWrapping="Wrap" Margin="2,4,0,0"
                                LineHeight="18" />
                     <TextBlock Text="如果是转到我们这儿的老班级，可以在末尾写上 +加分 -扣分（如「张三 +12 -3」），学生原有积分会一起带过来。"

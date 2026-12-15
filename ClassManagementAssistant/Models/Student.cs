@@ -4,7 +4,6 @@ namespace ClassManagementAssistant.Models;
 public class Student
 {
     public long Id { get; set; }
-    public string StudentNo { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Gender { get; set; } = "男";
     /// <summary>小组 / 小队名称</summary>

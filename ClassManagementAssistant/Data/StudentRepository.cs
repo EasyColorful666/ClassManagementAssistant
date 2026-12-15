@@ -12,7 +12,7 @@ public static class StudentRepository
         using var cmd = conn.CreateCommand();
         var where = new List<string>();
         if (!includeArchived) where.Add("IsArchived = 0");
-        if (!string.IsNullOrWhiteSpace(keyword)) where.Add("(Name LIKE @kw OR StudentNo LIKE @kw)");
+        if (!string.IsNullOrWhiteSpace(keyword)) where.Add("Name LIKE @kw");
         if (!string.IsNullOrWhiteSpace(group)) where.Add("GroupName = @g");
 
         cmd.CommandText = "SELECT * FROM Student" +
@@ -47,10 +47,9 @@ public static class StudentRepository
         {
             cmd.Transaction = tx;
             cmd.CommandText = @"
-INSERT INTO Student(StudentNo, Name, Gender, GroupName, AvatarSeed, TotalScore, CreatedAt, IsArchived)
-VALUES(@no,@name,@gender,@group,@seed,0,@created,0);
+INSERT INTO Student(Name, Gender, GroupName, AvatarSeed, TotalScore, CreatedAt, IsArchived)
+VALUES(@name,@gender,@group,@seed,0,@created,0);
 SELECT last_insert_rowid();";
-            cmd.Parameters.AddWithValue("@no", s.StudentNo);
             cmd.Parameters.AddWithValue("@name", s.Name);
             cmd.Parameters.AddWithValue("@gender", s.Gender);
             cmd.Parameters.AddWithValue("@group", s.GroupName);
@@ -76,10 +75,9 @@ SELECT last_insert_rowid();";
             {
                 cmd.Transaction = tx;
                 cmd.CommandText = @"
-INSERT INTO Student(StudentNo, Name, Gender, GroupName, AvatarSeed, TotalScore, CreatedAt, IsArchived)
-VALUES(@no,@name,@gender,@group,@seed,0,@created,0);
+INSERT INTO Student(Name, Gender, GroupName, AvatarSeed, TotalScore, CreatedAt, IsArchived)
+VALUES(@name,@gender,@group,@seed,0,@created,0);
 SELECT last_insert_rowid();";
-                cmd.Parameters.AddWithValue("@no", s.StudentNo);
                 cmd.Parameters.AddWithValue("@name", s.Name);
                 cmd.Parameters.AddWithValue("@gender", s.Gender);
                 cmd.Parameters.AddWithValue("@group", s.GroupName);
@@ -141,8 +139,7 @@ VALUES(@sid, NULL, @rn, @cat, @delta, @remark, @time)";
         using var conn = Db.Open();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
-UPDATE Student SET StudentNo=@no, Name=@name, Gender=@gender, GroupName=@group, AvatarSeed=@seed WHERE Id=@id";
-        cmd.Parameters.AddWithValue("@no", s.StudentNo);
+UPDATE Student SET Name=@name, Gender=@gender, GroupName=@group, AvatarSeed=@seed WHERE Id=@id";
         cmd.Parameters.AddWithValue("@name", s.Name);
         cmd.Parameters.AddWithValue("@gender", s.Gender);
         cmd.Parameters.AddWithValue("@group", s.GroupName);
@@ -223,7 +220,6 @@ UPDATE Student SET TotalScore = IFNULL(
     internal static Student Map(SqliteDataReader r) => new()
     {
         Id = r.GetInt64(r.GetOrdinal("Id")),
-        StudentNo = r.GetString(r.GetOrdinal("StudentNo")),
         Name = r.GetString(r.GetOrdinal("Name")),
         Gender = r.GetString(r.GetOrdinal("Gender")),
         GroupName = r.GetString(r.GetOrdinal("GroupName")),

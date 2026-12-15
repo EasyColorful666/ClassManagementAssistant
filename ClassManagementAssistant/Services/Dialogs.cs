@@ -96,20 +96,6 @@ public static class Dialogs
         window.Show();
     }
 
-    public static void ShowSeatMap()
-    {
-        var students = StudentRepository.GetAll();
-        if (students.Count == 0)
-        {
-            Info("还没有学生，先添加学生再看座位表吧。", "座位表");
-            return;
-        }
-
-        var window = new SeatMapWindow(students);
-        if (Owner is { IsVisible: true }) window.Owner = Owner;
-        window.ShowDialog();
-    }
-
     // ---------------- 导出 ----------------
 
     public static void ExportExcel()
@@ -140,18 +126,119 @@ public static class Dialogs
         }
     }
 
-    public static string? SaveBackupFile()
+    /// <summary>导出数据文件（数据库 + 配置 + 报表打包成 zip）</summary>
+    public static void ExportDataPackage()
     {
+        var className = AppConfig.Current.ClassName;
         var dialog = new SaveFileDialog
         {
-            Title = "备份数据库",
-            FileName = $"班级数据备份_{DateTime.Now:yyyyMMdd_HHmm}.db",
-            Filter = "SQLite 数据库 (*.db)|*.db",
-            DefaultExt = ".db",
+            Title = "导出数据文件",
+            FileName = DataExportService.DefaultFileName(className),
+            Filter = "数据备份包 (*.zip)|*.zip",
+            DefaultExt = ".zip",
+            AddExtension = true,
             InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
         };
 
-        return dialog.ShowDialog() == true ? dialog.FileName : null;
+        if (dialog.ShowDialog() != true) return;
+
+        try
+        {
+            var result = DataExportService.Export(dialog.FileName, className);
+
+            var message = $"已导出 {result.SizeKb} KB：\n{result.ZipPath}\n\n" +
+                          $"包含 {result.StudentCount} 名学生、{result.RecordCount} 条积分记录，\n" +
+                          $"以及配置文件和一份 Excel 报表。\n\n要打开所在文件夹吗？";
+
+            if (Confirm(message, "导出成功")) RevealInExplorer(result.ZipPath);
+        }
+        catch (Exception ex)
+        {
+            Info($"导出失败：{ex.Message}", "导出失败");
+        }
+    }
+
+    /// <summary>
+    /// 导入数据文件：选一个导出过的 zip 备份包（或直接一个 classdata.db），
+    /// 确认后替换当前数据，并把导入前的数据备份到 backups 目录，最后重启程序。
+    /// </summary>
+    public static void ImportDataPackage()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "导入数据文件",
+            Filter = "数据备份包 (*.zip)|*.zip|数据库文件 (*.db)|*.db|所有文件 (*.*)|*.*",
+            CheckFileExists = true,
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
+        };
+
+        if (dialog.ShowDialog() != true) return;
+
+        DataPackageInfo info;
+        try
+        {
+            info = DataRestoreService.Inspect(dialog.FileName);
+        }
+        catch (Exception ex)
+        {
+            Info($"这个文件没法导入：\n{ex.Message}\n\n请选择本软件「导出数据文件」生成的 zip 包。", "导入失败");
+            return;
+        }
+
+        var currentStudents = StudentRepository.Count();
+        var message = $"要导入这个{info.KindText}吗？\n\n" +
+                      $"班级：{info.ClassName}\n" +
+                      $"数据：{info.StudentCount} 名学生、{info.RecordCount} 条积分记录\n" +
+                      (info.ExportedAt is { } time ? $"文件时间：{time:yyyy-MM-dd HH:mm}\n" : string.Empty) +
+                      $"\n导入后会用包里的数据替换当前的 {currentStudents} 名学生，这个操作不能撤销。\n" +
+                      "现有数据会先自动备份到数据目录的 backups 文件夹。";
+
+        if (!Confirm(message, "导入数据")) return;
+
+        try
+        {
+            var result = DataRestoreService.Restore(dialog.FileName);
+
+            Info($"导入完成：{result.StudentCount} 名学生、{result.RecordCount} 条积分记录。\n\n" +
+                 $"导入前的数据已备份到：\n{result.BackupPath}\n\n" +
+                 "程序会自动重启，重启后就能看到新数据。", "导入成功");
+
+            RestartApp();
+        }
+        catch (Exception ex)
+        {
+            Info($"导入失败：{ex.Message}", "导入失败");
+        }
+    }
+
+    /// <summary>重启程序（导入数据后要让 AppConfig / 数据库重新加载）</summary>
+    public static void RestartApp()
+    {
+        var exe = Environment.ProcessPath;
+        if (!string.IsNullOrEmpty(exe) && File.Exists(exe))
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(exe)
+                {
+                    UseShellExecute = true,
+                    WorkingDirectory = AppContext.BaseDirectory
+                });
+            }
+            catch (Exception)
+            {
+                // 起不来就只退出，用户手动再打开也一样
+            }
+        }
+
+        App.ExitApp();
+    }
+
+    /// <summary>在资源管理器里定位到某个文件</summary>
+    public static void RevealInExplorer(string path)
+    {
+        if (!File.Exists(path)) return;
+        Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true });
     }
 
     public static void OpenFolder(string path)

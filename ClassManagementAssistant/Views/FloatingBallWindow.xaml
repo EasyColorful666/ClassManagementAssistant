@@ -1,0 +1,54 @@
+﻿<Window x:Class="ClassManagementAssistant.Views.FloatingBallWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="班级管理助手悬浮球"
+        Width="80" Height="80"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
+        Topmost="True" WindowStartupLocation="Manual"
+        FontFamily="{StaticResource Font.Ui}"
+        MouseEnter="OnBallMouseEnter" MouseLeave="OnBallMouseLeave">
+
+    <Grid x:Name="Root" Background="Transparent" Cursor="Hand"
+          RenderTransformOrigin="0.5,0.5"
+          ToolTip="点击打开班级管理助手 · 按住拖动可换位置">
+        <Grid.RenderTransform>
+            <ScaleTransform x:Name="BallScale" />
+        </Grid.RenderTransform>
+
+        <Grid.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="打开班级管理助手" Click="OnOpenMainClick" />
+                <MenuItem Header="把悬浮球放回右侧" Click="OnResetPositionClick" />
+                <MenuItem Header="隐藏悬浮球" Click="OnHideClick" />
+                <Separator />
+                <MenuItem Header="打开数据目录" Click="OnOpenFolderClick" />
+                <MenuItem Header="退出程序" Click="OnExitClick" />
+            </ContextMenu>
+        </Grid.ContextMenu>
+
+        <!-- 外发光：让球从桌面背景里"浮"起来 -->
+        <Ellipse Width="60" Height="60" Fill="#3F87DA" Opacity="0.5">
+            <Ellipse.Effect>
+                <BlurEffect Radius="12" />
+            </Ellipse.Effect>
+        </Ellipse>
+
+        <Ellipse Width="60" Height="60" Fill="{StaticResource Brush.PrimaryGradient}" />
+
+        <!-- 上半部高光，看着有体积感 -->
+        <Ellipse Width="60" Height="60">
+            <Ellipse.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#66FFFFFF" Offset="0" />
+                    <GradientStop Color="#00FFFFFF" Offset="0.58" />
+                </LinearGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <Ellipse Width="49" Height="49" Stroke="#33FFFFFF" StrokeThickness="1.2" />
+
+        <TextBlock Text="班" Foreground="White" FontSize="25" FontWeight="Bold"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Grid>
+</Window>

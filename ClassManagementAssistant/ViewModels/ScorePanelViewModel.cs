@@ -72,7 +72,7 @@ public partial class ScorePanelViewModel : ObservableObject
     public string HeaderInitial => IsSingle ? Targets[0].Initial : Targets.Count.ToString();
 
     public string HeaderSub => IsSingle
-        ? $"学号 {Targets[0].DisplayNo} · {Targets[0].GroupText}"
+        ? Targets[0].GroupText
         : "批量加减分，将同时作用于全部选中学生";
 
     public Brush HeaderBrush => IsSingle ? Targets[0].AvatarBrush : new SolidColorBrush(Color.FromRgb(0x6C, 0x7B, 0xFF));

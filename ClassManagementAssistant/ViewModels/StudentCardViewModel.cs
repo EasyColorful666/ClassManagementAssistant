@@ -18,7 +18,6 @@ public partial class StudentCardViewModel : ObservableObject
 
     public long Id => Model.Id;
     public string Name => Model.Name;
-    public string StudentNo => Model.StudentNo;
     public string GroupName => Model.GroupName;
     public string Gender => Model.Gender;
     public int AvatarSeed => Model.AvatarSeed;
@@ -26,8 +25,6 @@ public partial class StudentCardViewModel : ObservableObject
     public string Initial => string.IsNullOrWhiteSpace(Model.Name)
         ? "?"
         : Model.Name.Trim()[..1];
-
-    public string DisplayNo => string.IsNullOrWhiteSpace(Model.StudentNo) ? "—" : Model.StudentNo;
 
     public string GroupText => string.IsNullOrWhiteSpace(Model.GroupName) ? "未分组" : Model.GroupName;
 

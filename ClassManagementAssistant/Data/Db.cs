@@ -47,7 +47,6 @@ public static class Db
         cmd.CommandText = @"
 CREATE TABLE IF NOT EXISTS Student(
     Id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    StudentNo   TEXT    NOT NULL DEFAULT '',
     Name        TEXT    NOT NULL,
     Gender      TEXT    NOT NULL DEFAULT '男',
     GroupName   TEXT    NOT NULL DEFAULT '',

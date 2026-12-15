@@ -45,7 +45,7 @@ public partial class StudentsViewModel : ObservableObject
     private int _todayGained;
 
     [ObservableProperty]
-    private string _searchPlaceholder = "搜索姓名或学号";
+    private string _searchPlaceholder = "搜索姓名";
 
     /// <summary>右侧姓氏查找栏是否展开</summary>
     [ObservableProperty]
@@ -164,17 +164,44 @@ public partial class StudentsViewModel : ObservableObject
         SurnameSummary = chips.Count == 0 ? "还没有学生" : $"共 {chips.Count} 个姓氏";
     }
 
+    /// <summary>正在同步下拉框选项（此时的属性变化不触发重刷，避免死循环）</summary>
+    private bool _syncingGroups;
+
+    /// <summary>
+    /// 刷新小组下拉框。
+    /// 注意：绝对不能每次 Refresh 都 Clear 一遍——ItemSource 一清空，
+    /// ComboBox 会立刻把选中项置空并回写到 SelectedGroup，表现就是"点了没反应、选不中"。
+    /// 所以只有选项真的变了才重建，并且重建后把原来的选中项放回去。
+    /// </summary>
     private void LoadGroups()
     {
-        var groups = StudentRepository.GetGroups();
-        var current = SelectedGroup;
+        // 先按小组序号（第一/第二…），没有序号的再按拼音；
+        // 直接按拼音排会把"第一小组"甩到最后（一 = yi），看着别扭
+        var groups = PinyinSort.OrderGroups(StudentRepository.GetGroups()
+            .Where(g => !string.IsNullOrWhiteSpace(g)));
 
-        Groups.Clear();
-        Groups.Add(AllGroup);
-        foreach (var g in groups) Groups.Add(g);
+        var desired = new List<string> { AllGroup };
+        desired.AddRange(groups);
 
-        if (!Groups.Contains(current))
-            SelectedGroup = AllGroup;
+        if (!desired.SequenceEqual(Groups))
+        {
+            var keep = SelectedGroup;
+
+            _syncingGroups = true;
+            try
+            {
+                Groups.Clear();
+                foreach (var g in desired) Groups.Add(g);
+            }
+            finally
+            {
+                _syncingGroups = false;
+            }
+
+            if (!string.Equals(keep, SelectedGroup)) SelectedGroup = keep;
+        }
+
+        if (!Groups.Contains(SelectedGroup)) SelectedGroup = AllGroup;
     }
 
     private void OnCardPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -193,7 +220,19 @@ public partial class StudentsViewModel : ObservableObject
 
     partial void OnFilterTextChanged(string value) => Refresh();
 
-    partial void OnSelectedGroupChanged(string value) => Refresh();
+    partial void OnSelectedGroupChanged(string value)
+    {
+        // 选项重建过程中 ComboBox 可能推来 null，等重建结束再由 LoadGroups 兜底
+        if (_syncingGroups) return;
+
+        if (string.IsNullOrEmpty(value))
+        {
+            SelectedGroup = AllGroup;
+            return;
+        }
+
+        Refresh();
+    }
 
     partial void OnViewModeChanged(string value) => Refresh();
 

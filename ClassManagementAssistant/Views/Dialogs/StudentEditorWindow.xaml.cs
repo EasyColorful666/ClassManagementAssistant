@@ -39,7 +39,6 @@ public partial class StudentEditorWindow : Window
             _id = student.Id;
             _seed = student.AvatarSeed;
             NameBox.Text = student.Name;
-            NoBox.Text = student.StudentNo;
             GroupBox.Text = student.GroupName;
             MaleRadio.IsChecked = student.Gender != "女";
             FemaleRadio.IsChecked = student.Gender == "女";
@@ -92,7 +91,6 @@ public partial class StudentEditorWindow : Window
         {
             Id = _id,
             Name = name,
-            StudentNo = NoBox.Text.Trim(),
             GroupName = GroupBox.Text.Trim(),
             Gender = FemaleRadio.IsChecked == true ? "女" : "男",
             AvatarSeed = _seed,

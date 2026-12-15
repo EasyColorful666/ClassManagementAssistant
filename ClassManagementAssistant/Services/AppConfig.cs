@@ -40,6 +40,31 @@ public sealed class AppConfig
     /// <summary>首次使用向导是否已完成</summary>
     public bool FirstRunDone { get; set; }
 
+    // ---------------- 托盘与悬浮球 ----------------
+
+    /// <summary>点击主界面关闭按钮时藏到托盘继续运行（false = 直接退出程序）</summary>
+    public bool CloseToTray { get; set; } = true;
+
+    /// <summary>桌面上是否显示悬浮球</summary>
+    public bool FloatingBallVisible { get; set; } = true;
+
+    /// <summary>悬浮球上次停留的位置；为空表示用默认的"屏幕右侧垂直居中"</summary>
+    public double? FloatBallLeft { get; set; }
+
+    /// <summary>同上，纵向坐标</summary>
+    public double? FloatBallTop { get; set; }
+
+    // ---------------- 自动检查更新 ----------------
+
+    /// <summary>
+    /// 更新检查接口地址。留空 = 直接查 GitHub 最新 Release；
+    /// 填 Vercel 部署后的地址（如 https://xxx.vercel.app/api/latest）可避开 GitHub API 限流。
+    /// </summary>
+    public string UpdateApiUrl { get; set; } = "";
+
+    /// <summary>已经弹过"发现新版本"提示的版本号，避免每次启动都打扰</summary>
+    public string LastNotifiedUpdate { get; set; } = "";
+
     /// <summary>加减分预设规则</summary>
     public List<ScoreRule> ScoreRules { get; set; } = new();
 
@@ -199,6 +224,8 @@ public sealed class AppConfig
         else TeacherName = TeacherName.Trim();
 
         ScoreRules ??= new List<ScoreRule>();
+        UpdateApiUrl = (UpdateApiUrl ?? "").Trim();
+        LastNotifiedUpdate = (LastNotifiedUpdate ?? "").Trim();
         if (NextRuleId <= 0)
             NextRuleId = ScoreRules.Count == 0 ? 1 : ScoreRules.Max(r => r.Id) + 1;
 

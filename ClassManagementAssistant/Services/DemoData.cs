@@ -12,21 +12,20 @@ public static class DemoData
 
         var names = new[]
         {
-            ("张小明", "01", "第一小组"),
-            ("李小红", "02", "第一小组"),
-            ("王小刚", "03", "第二小组"),
-            ("赵小美", "04", "第二小组"),
-            ("陈小乐", "05", "第三小组"),
-            ("刘小虎", "06", "第三小组"),
-            ("孙小雅", "07", "第四小组"),
-            ("周小舟", "08", "第四小组")
+            ("张小明", "第一小组"),
+            ("李小红", "第一小组"),
+            ("王小刚", "第二小组"),
+            ("赵小美", "第二小组"),
+            ("陈小乐", "第三小组"),
+            ("刘小虎", "第三小组"),
+            ("孙小雅", "第四小组"),
+            ("周小舟", "第四小组")
         };
 
         var students = names.Select((n, i) => new Student
         {
             Name = n.Item1,
-            StudentNo = n.Item2,
-            GroupName = n.Item3,
+            GroupName = n.Item2,
             Gender = i % 2 == 0 ? "男" : "女",
             AvatarSeed = i,
             CreatedAt = DateTime.Now

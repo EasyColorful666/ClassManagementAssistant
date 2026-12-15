@@ -132,7 +132,7 @@ SELECT last_insert_rowid();";
         if (!string.IsNullOrEmpty(category)) where.Add("r.Category = @cat");
 
         cmd.CommandText = @"
-SELECT r.*, IFNULL(s.Name,'(已删除)') AS SName, IFNULL(s.StudentNo,'') AS SNo
+SELECT r.*, IFNULL(s.Name,'(已删除)') AS SName
 FROM ScoreRecord r LEFT JOIN Student s ON s.Id = r.StudentId" +
                           (where.Count > 0 ? " WHERE " + string.Join(" AND ", where) : "") +
                           " ORDER BY r.CreatedAt DESC, r.Id DESC LIMIT @limit";
@@ -151,7 +151,6 @@ FROM ScoreRecord r LEFT JOIN Student s ON s.Id = r.StudentId" +
                 Id = reader.GetInt64(reader.GetOrdinal("Id")),
                 StudentId = reader.GetInt64(reader.GetOrdinal("StudentId")),
                 StudentName = reader.GetString(reader.GetOrdinal("SName")),
-                StudentNo = reader.GetString(reader.GetOrdinal("SNo")),
                 RuleId = reader.IsDBNull(reader.GetOrdinal("RuleId")) ? null : reader.GetInt64(reader.GetOrdinal("RuleId")),
                 RuleName = reader.GetString(reader.GetOrdinal("RuleName")),
                 Category = reader.GetString(reader.GetOrdinal("Category")),

@@ -55,7 +55,7 @@ public static class ExportService
     private static void WritePointDetail(IXLWorksheet ws, string className,
         List<Student> students, Dictionary<long, (int Plus, int Minus)> points)
     {
-        var headers = new[] { "排名", "学号", "姓名", "小组", "加分合计", "扣分合计", "总分" };
+        var headers = new[] { "排名", "姓名", "小组", "加分合计", "扣分合计", "总分" };
         var columnCount = headers.Length;
 
         // 标题 + 说明
@@ -103,39 +103,25 @@ public static class ExportService
             sumMinus += pt.Minus;
 
             ws.Cell(row, 1).Value = rankNo;
-            ws.Cell(row, 2).Value = s.StudentNo;
-            ws.Cell(row, 3).Value = s.Name;
-            ws.Cell(row, 4).Value = string.IsNullOrWhiteSpace(s.GroupName) ? "未分组" : s.GroupName;
-            ws.Cell(row, 5).Value = pt.Plus;
-            ws.Cell(row, 6).Value = -pt.Minus;   // 存负数，显示为 -N
-            ws.Cell(row, 7).Value = s.TotalScore;
+            ws.Cell(row, 2).Value = s.Name;
+            ws.Cell(row, 3).Value = string.IsNullOrWhiteSpace(s.GroupName) ? "未分组" : s.GroupName;
+            ws.Cell(row, 4).Value = pt.Plus;
+            ws.Cell(row, 5).Value = -pt.Minus;   // 存负数，显示为 -N
+            ws.Cell(row, 6).Value = s.TotalScore;
             row++;
         }
 
         var lastDataRow = row - 1;
 
-        // 合计行
+        // 合计行：前 3 列合并成"全班合计（共 N 人）"，后 3 列是数字合计
         var totalRow = row;
-        ws.Cell(totalRow, 1).Value = "合计";
-        ws.Range(totalRow, 1, totalRow, columnCount).Merge();
-        ws.Cell(totalRow, 1).Style.Font.Bold = true;
-        ws.Cell(totalRow, 2).Value = sumPlus;
-        ws.Cell(totalRow, 3).Value = -sumMinus;
-        ws.Cell(totalRow, 4).Value = sumPlus - sumMinus;
-        ws.Cell(totalRow, 5).Value = $"共 {students.Count} 人";
-        ws.Cell(totalRow, 6).Value = string.Empty;
-        ws.Cell(totalRow, 7).Value = string.Empty;
-
-        // 重新摆一遍：合计行只占 5 列内容，避免错位
-        ws.Range(totalRow, 1, totalRow, columnCount).Unmerge();
         ws.Range(totalRow, 1, totalRow, 3).Merge();
-        ws.Cell(totalRow, 1).Value = "全班合计";
-        ws.Cell(totalRow, 4).Value = $"共 {students.Count} 人";
-        ws.Cell(totalRow, 5).Value = sumPlus;
-        ws.Cell(totalRow, 6).Value = -sumMinus;
-        ws.Cell(totalRow, 7).Value = sumPlus - sumMinus;
+        ws.Cell(totalRow, 1).Value = $"全班合计（共 {students.Count} 人）";
+        ws.Cell(totalRow, 4).Value = sumPlus;
+        ws.Cell(totalRow, 5).Value = -sumMinus;
+        ws.Cell(totalRow, 6).Value = sumPlus - sumMinus;
 
-        StyleSheet(ws, columnCount, headerRow, totalRow, new[] { 7.0, 12.0, 13.0, 13.0, 12.0, 12.0, 11.0 });
+        StyleSheet(ws, columnCount, headerRow, totalRow, new[] { 7.0, 13.0, 14.0, 12.0, 12.0, 11.0 });
 
         // 前三名高亮（同分并列最多 5 行，避免大面积染色）
         if (lastDataRow >= headerRow + 1)
@@ -143,8 +129,7 @@ public static class ExportService
             var topEnd = headerRow;
             for (var i = headerRow + 1; i <= lastDataRow; i++)
             {
-                var name = ws.Cell(i, 1).GetValue<int>();
-                if (name <= 3) topEnd = i;
+                if (ws.Cell(i, 1).GetValue<int>() <= 3) topEnd = i;
                 else break;
             }
 
@@ -156,18 +141,17 @@ public static class ExportService
         }
 
         // 数字列：带符号格式 + 正负配色
-        ws.Range(headerRow + 1, 5, totalRow, 5).Style.NumberFormat.Format = SignedFormat;
-        ws.Range(headerRow + 1, 6, totalRow, 6).Style.NumberFormat.Format = SignedFormat;
-        ws.Range(headerRow + 1, 7, totalRow, 7).Style.NumberFormat.Format = SignedFormat;
+        for (var col = 4; col <= 6; col++)
+            ws.Range(headerRow + 1, col, totalRow, col).Style.NumberFormat.Format = SignedFormat;
 
-        ws.Range(headerRow + 1, 5, totalRow, 5).Style.Font.FontColor = XLColor.FromHtml(PlusColor);
-        ws.Range(headerRow + 1, 6, totalRow, 6).Style.Font.FontColor = XLColor.FromHtml(MinusColor);
-        ApplySignedColor(ws.Range(headerRow + 1, 7, totalRow, 7));
+        ws.Range(headerRow + 1, 4, totalRow, 4).Style.Font.FontColor = XLColor.FromHtml(PlusColor);
+        ws.Range(headerRow + 1, 5, totalRow, 5).Style.Font.FontColor = XLColor.FromHtml(MinusColor);
+        ApplySignedColor(ws.Range(headerRow + 1, 6, totalRow, 6));
 
         ws.Range(headerRow + 1, 1, totalRow, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-        ws.Range(headerRow + 1, 3, totalRow, 3).Style.Font.Bold = true;
-        ws.Range(headerRow + 1, 5, totalRow, 7).Style.Font.Bold = true;
-        ws.Range(headerRow + 1, 5, totalRow, 7).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        ws.Range(headerRow + 1, 2, totalRow, 2).Style.Font.Bold = true;
+        ws.Range(headerRow + 1, 4, totalRow, 6).Style.Font.Bold = true;
+        ws.Range(headerRow + 1, 4, totalRow, 6).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
 
         // 合计行样式
         ws.Range(totalRow, 1, totalRow, columnCount).Style.Fill.BackgroundColor = XLColor.FromHtml("#EEF3FE");
@@ -180,7 +164,7 @@ public static class ExportService
 
     private static void WriteScoreLog(IXLWorksheet ws, List<ScoreRecord> records)
     {
-        var headers = new[] { "时间", "学号", "姓名", "类别", "项目", "分值", "备注" };
+        var headers = new[] { "时间", "姓名", "类别", "项目", "分值", "备注" };
         for (var i = 0; i < headers.Length; i++)
             ws.Cell(1, i + 1).Value = headers[i];
 
@@ -188,17 +172,16 @@ public static class ExportService
         foreach (var r in records.OrderBy(r => r.CreatedAt))
         {
             ws.Cell(row, 1).Value = r.CreatedAt.ToString("yyyy-MM-dd HH:mm");
-            ws.Cell(row, 2).Value = r.StudentNo;
-            ws.Cell(row, 3).Value = r.StudentName;
-            ws.Cell(row, 4).Value = r.Category;
-            ws.Cell(row, 5).Value = r.RuleName;
-            ws.Cell(row, 6).Value = r.Delta;
-            ws.Cell(row, 7).Value = r.Remark;
+            ws.Cell(row, 2).Value = r.StudentName;
+            ws.Cell(row, 3).Value = r.Category;
+            ws.Cell(row, 4).Value = r.RuleName;
+            ws.Cell(row, 5).Value = r.Delta;
+            ws.Cell(row, 6).Value = r.Remark;
             row++;
         }
 
-        StyleSheet(ws, headers.Length, 1, row - 1, new[] { 18.0, 10.0, 12.0, 10.0, 20.0, 8.0, 30.0 });
-        if (row - 1 >= 2) ApplySignedColor(ws.Range(2, 6, row - 1, 6));
+        StyleSheet(ws, headers.Length, 1, row - 1, new[] { 18.0, 12.0, 10.0, 20.0, 8.0, 30.0 });
+        if (row - 1 >= 2) ApplySignedColor(ws.Range(2, 5, row - 1, 5));
     }
 
     // ==================== 兑换记录 ====================

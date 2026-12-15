@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:svc="clr-namespace:ClassManagementAssistant.Services"
              mc:Ignorable="d"
              d:DesignHeight="700" d:DesignWidth="1000"
              FontFamily="{StaticResource Font.Ui}">
@@ -62,7 +63,7 @@
 
         <!-- 奖品列表 -->
         <Grid Grid.Row="1" Grid.Column="0">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" svc:ScrollPan.Enabled="True">
             <ItemsControl ItemsSource="{Binding Rewards}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -173,7 +174,7 @@
                     </TextBlock>
                 </Grid>
 
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" svc:ScrollPan.Enabled="True">
                     <ItemsControl ItemsSource="{Binding History}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

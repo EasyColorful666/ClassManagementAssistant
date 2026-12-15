@@ -1,0 +1,168 @@
+name: release
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '发布标签（例如 v1.2.4）；留空则只构建不创建 Release'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+env:
+  PROJECT: ClassManagementAssistant/ClassManagementAssistant.csproj
+
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Read version from csproj
+        id: ver
+        shell: pwsh
+        run: |
+          [xml]$xml = Get-Content 'ClassManagementAssistant/ClassManagementAssistant.csproj' -Encoding UTF8
+          $v = @($xml.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ })[0]
+          if (-not $v) { $v = '0.0.0' }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "Version = $v"
+
+      - name: Cache Piper
+        id: piper-cache
+        uses: actions/cache@v4
+        with:
+          path: piper-cache
+          key: piper-2023.11.14-2-lessac-high-v1
+
+      - name: Prepare Piper (exe + espeak data + lessac-high voice)
+        if: steps.piper-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path 'piper-cache/voices' | Out-Null
+
+          curl.exe -fL --retry 3 --retry-delay 5 -o "$env:RUNNER_TEMP/piper.zip" `
+            'https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip'
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to download piper windows zip' }
+
+          Expand-Archive "$env:RUNNER_TEMP/piper.zip" -DestinationPath "$env:RUNNER_TEMP/piper_unzip" -Force
+          $exe = Get-ChildItem "$env:RUNNER_TEMP/piper_unzip" -Recurse -Filter 'piper.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'piper.exe not found in release zip' }
+          Copy-Item (Join-Path $exe.DirectoryName '*') 'piper-cache' -Recurse -Force
+
+          $files = @('en_US-lessac-high.onnx', 'en_US-lessac-high.onnx.json')
+          $mirrors = @(
+            'https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/high',
+            'https://hf-mirror.com/rhasspy/piper-voices/resolve/main/en/en_US/lessac/high'
+          )
+          foreach ($f in $files) {
+            $ok = $false
+            foreach ($base in $mirrors) {
+              curl.exe -fL --retry 3 --retry-delay 5 --connect-timeout 20 -A 'Mozilla/5.0' `
+                -o "piper-cache/voices/$f" "$base/$f"
+              if ($LASTEXITCODE -eq 0 -and (Test-Path "piper-cache/voices/$f") -and (Get-Item "piper-cache/voices/$f").Length -gt 1000) {
+                $ok = $true
+                break
+              }
+            }
+            if (-not $ok) { throw "Failed to download voice file: $f" }
+          }
+
+          foreach ($need in @('piper.exe', 'espeak-ng-data', 'voices/en_US-lessac-high.onnx', 'voices/en_US-lessac-high.onnx.json')) {
+            if (-not (Test-Path "piper-cache/$need")) { throw "piper-cache missing $need" }
+          }
+
+      - name: Build single-file exe packages (win-x64 + win-x86)
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.ver.outputs.version }}"
+          $seven = 'C:\Program Files\7-Zip\7z.exe'
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+
+          $targets = @(
+            @{ rid = 'win-x64'; label = '64位' },
+            @{ rid = 'win-x86'; label = '32位' }
+          )
+
+          foreach ($t in $targets) {
+            $stage = "stage/$($t.rid)"
+            if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+
+            dotnet publish $env:PROJECT -c Release -r $t.rid --self-contained true `
+              -p:PublishSingleFile=true -p:DebugType=none -p:DebugSymbols=false `
+              -o $stage
+            if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed: $($t.rid)" }
+
+            Copy-Item 'ClassManagementAssistant/dictation' "$stage/dictation" -Recurse -Force
+            Copy-Item 'ClassManagementAssistant/使用说明.txt' "$stage/使用说明.txt" -Force
+            foreach ($tool in @('启动诊断.bat', '解除锁定.bat')) {
+              if (Test-Path "ClassManagementAssistant/$tool") {
+                Copy-Item "ClassManagementAssistant/$tool" "$stage/$tool" -Force
+              }
+            }
+            if (Test-Path 'ClassManagementAssistant/ReleaseTools/环境体检.exe') {
+              Copy-Item 'ClassManagementAssistant/ReleaseTools/环境体检.exe' "$stage/环境体检.exe" -Force
+            }
+            Copy-Item 'piper-cache' "$stage/piper" -Recurse -Force
+
+            $zip = "dist/班级管理助手_v${ver}_$($t.label)_单文件版.zip"
+            if (Test-Path $zip) { Remove-Item $zip -Force }
+            if (Test-Path $seven) {
+              & $seven a -tzip -mm=Deflate -mx=3 $zip "$stage/*" | Out-Null
+            } else {
+              Compress-Archive -Path "$stage/*" -DestinationPath $zip -CompressionLevel Optimal
+            }
+            if (-not (Test-Path $zip)) { throw "zip failed: $($t.rid)" }
+            Write-Host "$zip -> $([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB"
+          }
+
+      - name: Upload win-x64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClassManagementAssistant-v${{ steps.ver.outputs.version }}-win-x64
+          path: dist/班级管理助手_v${{ steps.ver.outputs.version }}_64位_单文件版.zip
+          retention-days: 30
+
+      - name: Upload win-x86 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClassManagementAssistant-v${{ steps.ver.outputs.version }}-win-x86
+          path: dist/班级管理助手_v${{ steps.ver.outputs.version }}_32位_单文件版.zip
+          retention-days: 30
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built packages
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List packages
+        run: ls -lh dist
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          name: 班级管理助手 v${{ needs.build.outputs.version }}
+          generate_release_notes: true
+          files: dist/*.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

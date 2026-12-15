@@ -1,0 +1,534 @@
+<UserControl x:Class="ClassManagementAssistant.Views.DictationPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:svc="clr-namespace:ClassManagementAssistant.Services"
+             mc:Ignorable="d"
+             d:DesignHeight="760" d:DesignWidth="1180"
+             FontFamily="{StaticResource Font.Ui}"
+             Focusable="True">
+
+    <UserControl.Resources>
+        <!-- 教材卡片 -->
+        <Style x:Key="BookItem" TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" CornerRadius="14" Background="White" Padding="13,10"
+                                BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#CFE3FA" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.PrimarySoft}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 单元芯片 -->
+        <Style x:Key="UnitChip" TargetType="Button">
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="Padding" Value="13,7" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="#F7F9FC" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="11" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="Name" Text="{Binding Name}" FontSize="12.5"
+                                           Foreground="{StaticResource Brush.TextSecondary}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Count}" FontSize="11" Margin="6,1,0,0"
+                                           Foreground="{StaticResource Brush.TextSecondary}" Opacity="0.75"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.PrimarySoft}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                                <Setter TargetName="Name" Property="Foreground" Value="{StaticResource Brush.PrimaryDark}" />
+                                <Setter TargetName="Name" Property="FontWeight" Value="SemiBold" />
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 单词芯片：勾中＝蓝底，取消＝灰掉 -->
+        <Style x:Key="WordChip" TargetType="Button">
+            <Setter Property="Width" Value="136" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Background" Value="{StaticResource Brush.PrimarySoft}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="12" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Word}" FontSize="13.5" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource Brush.TextPrimary}" />
+                                    <TextBlock Text="{Binding Chinese}" FontSize="11" Margin="0,3,0,0"
+                                               TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource Brush.TextSecondary}"
+                                               Visibility="{Binding HasChinese, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+                                <TextBlock x:Name="Tick" Text="✓" FontSize="11" FontWeight="Bold"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-4,0"
+                                           Foreground="{StaticResource Brush.Primary}" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked}" Value="False">
+                                <Setter TargetName="Bd" Property="Background" Value="#F7F9FC" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.5" />
+                                <Setter TargetName="Tick" Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 听写页底部的大按钮 -->
+        <Style x:Key="RunButton" TargetType="Button" BasedOn="{StaticResource BtnBase}">
+            <Setter Property="Height" Value="58" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Padding" Value="22,0" />
+            <Setter Property="MinWidth" Value="132" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- ==================== ① 选词 ==================== -->
+        <Grid Visibility="{Binding IsSetup, Converter={StaticResource BoolToVis}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- 顶部：标题 + 语音引擎 -->
+            <Grid Grid.Row="0" Margin="0,0,0,12">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="44" Height="44" CornerRadius="14" Background="{StaticResource Brush.PrimaryGradient}">
+                        <TextBlock Text="🎧" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="英语单词听写" FontSize="19" FontWeight="Bold"
+                                   Foreground="{StaticResource Brush.TextPrimary}" />
+                        <TextBlock Text="人教版新版教材 · 选单元、勾单词，自动朗读"
+                                   Style="{StaticResource T.Caption}" Margin="0,3,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="14" Padding="12,7"
+                        Background="White" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+                        ToolTip="{Binding EngineHint}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="🔈" FontSize="12" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding EngineText}" FontSize="12" Margin="6,0,0,0"
+                                   Foreground="{StaticResource Brush.TextSecondary}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 三栏：教材 / 单元+词表 / 设置 -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="196" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="286" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 教材 -->
+                <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12,12,12,6">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="教材" Style="{StaticResource T.Section}" Margin="2,0,0,10" />
+                        <ListBox Grid.Row="1" ItemsSource="{Binding Books}" SelectedItem="{Binding SelectedBook}"
+                                 ItemContainerStyle="{StaticResource BookItem}"
+                                 Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 svc:ScrollPan.Enabled="True">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Brush.TextPrimary}" />
+                                        <TextBlock Text="{Binding Caption}" FontSize="11" Margin="0,4,0,0"
+                                                   Foreground="{StaticResource Brush.TextSecondary}" />
+                                        <TextBlock Text="{Binding Edition}" FontSize="10.5" Margin="0,2,0,0"
+                                                   Foreground="{StaticResource Brush.TextSecondary}" Opacity="0.8"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+
+                <!-- 单元 + 词表 -->
+                <Border Grid.Column="2" Style="{StaticResource Card}" Padding="14,12,14,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <TextBlock Text="选择单元" Style="{StaticResource T.Section}" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="全选" Style="{StaticResource Btn.Chip}" Height="26" Padding="10,0"
+                                        FontSize="11.5" Command="{Binding SelectAllUnitsCommand}" />
+                                <Button Content="清空" Style="{StaticResource Btn.Chip}" Height="26" Padding="10,0"
+                                        FontSize="11.5" Margin="6,0,0,0" Command="{Binding ClearUnitsCommand}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" MaxHeight="132" Margin="0,10,0,0"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      svc:ScrollPan.Enabled="True">
+                            <ItemsControl ItemsSource="{Binding Units}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource UnitChip}"
+                                                Command="{Binding DataContext.ToggleUnitCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <Grid Grid.Row="2" Margin="0,12,0,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="单词" Style="{StaticResource T.Section}" VerticalAlignment="Center" />
+                                <Border Background="{StaticResource Brush.PrimarySoft}" CornerRadius="9" Padding="8,2"
+                                        Margin="8,0,0,0">
+                                    <TextBlock FontSize="11.5" Foreground="{StaticResource Brush.PrimaryDark}">
+                                        <Run Text="已选 " />
+                                        <Run Text="{Binding SelectedWordCount, Mode=OneWay}" FontWeight="Bold" />
+                                        <Run Text=" / " />
+                                        <Run Text="{Binding TotalWordCount, Mode=OneWay}" />
+                                    </TextBlock>
+                                </Border>
+                                <Button Content="全选词" Style="{StaticResource Btn.Chip}" Height="26" Padding="10,0"
+                                        FontSize="11.5" Margin="12,0,0,0" Command="{Binding SelectAllWordsCommand}" />
+                                <Button Content="清空" Style="{StaticResource Btn.Chip}" Height="26" Padding="10,0"
+                                        FontSize="11.5" Margin="6,0,0,0" Command="{Binding ClearWordsCommand}" />
+                            </StackPanel>
+
+                            <TextBox Width="176" Height="30" HorizontalAlignment="Right" Style="{StaticResource Input}"
+                                     FontSize="12" Tag="搜单词 / 中文"
+                                     Text="{Binding WordFilter, UpdateSourceTrigger=PropertyChanged, Delay=250}" />
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Padding="0,0,4,4"
+                                      svc:ScrollPan.Enabled="True">
+                            <ItemsControl ItemsSource="{Binding VisibleWords}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource WordChip}"
+                                                Command="{Binding DataContext.ToggleWordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- 听写设置 -->
+                <Border Grid.Column="4" Style="{StaticResource Card}" Padding="16,14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="听写设置" Style="{StaticResource T.Section}" />
+
+                        <StackPanel Grid.Row="1" Margin="0,14,0,0">
+                            <TextBlock Text="每个词读几遍" Style="{StaticResource T.Caption}" />
+                            <WrapPanel Margin="0,6,0,0">
+                                <RadioButton Content="1" Style="{StaticResource ChipRadio}" GroupName="DRepeat"
+                                             IsChecked="{Binding Repeat, Converter={StaticResource NavSelected}, ConverterParameter=1, Mode=TwoWay}" />
+                                <RadioButton Content="2" Style="{StaticResource ChipRadio}" GroupName="DRepeat"
+                                             IsChecked="{Binding Repeat, Converter={StaticResource NavSelected}, ConverterParameter=2, Mode=TwoWay}" />
+                                <RadioButton Content="3" Style="{StaticResource ChipRadio}" GroupName="DRepeat"
+                                             IsChecked="{Binding Repeat, Converter={StaticResource NavSelected}, ConverterParameter=3, Mode=TwoWay}" />
+                                <RadioButton Content="4" Style="{StaticResource ChipRadio}" GroupName="DRepeat"
+                                             IsChecked="{Binding Repeat, Converter={StaticResource NavSelected}, ConverterParameter=4, Mode=TwoWay}" />
+                                <RadioButton Content="5" Style="{StaticResource ChipRadio}" GroupName="DRepeat"
+                                             IsChecked="{Binding Repeat, Converter={StaticResource NavSelected}, ConverterParameter=5, Mode=TwoWay}" />
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Margin="0,14,0,0">
+                            <TextBlock Text="读完后停顿" Style="{StaticResource T.Caption}" />
+                            <WrapPanel Margin="0,6,0,0">
+                                <RadioButton Content="手动" Style="{StaticResource ChipRadio}" GroupName="DPause"
+                                             IsChecked="{Binding PauseSeconds, Converter={StaticResource NavSelected}, ConverterParameter=0, Mode=TwoWay}" />
+                                <RadioButton Content="5 秒" Style="{StaticResource ChipRadio}" GroupName="DPause"
+                                             IsChecked="{Binding PauseSeconds, Converter={StaticResource NavSelected}, ConverterParameter=5, Mode=TwoWay}" />
+                                <RadioButton Content="8 秒" Style="{StaticResource ChipRadio}" GroupName="DPause"
+                                             IsChecked="{Binding PauseSeconds, Converter={StaticResource NavSelected}, ConverterParameter=8, Mode=TwoWay}" />
+                                <RadioButton Content="12 秒" Style="{StaticResource ChipRadio}" GroupName="DPause"
+                                             IsChecked="{Binding PauseSeconds, Converter={StaticResource NavSelected}, ConverterParameter=12, Mode=TwoWay}" />
+                                <RadioButton Content="15 秒" Style="{StaticResource ChipRadio}" GroupName="DPause"
+                                             IsChecked="{Binding PauseSeconds, Converter={StaticResource NavSelected}, ConverterParameter=15, Mode=TwoWay}" />
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="3" Margin="0,14,0,0">
+                            <TextBlock Text="语速" Style="{StaticResource T.Caption}" />
+                            <WrapPanel Margin="0,6,0,0">
+                                <RadioButton Content="慢" Style="{StaticResource ChipRadio}" GroupName="DSpeed"
+                                             IsChecked="{Binding Speed, Converter={StaticResource NavSelected}, ConverterParameter=1, Mode=TwoWay}" />
+                                <RadioButton Content="正常" Style="{StaticResource ChipRadio}" GroupName="DSpeed"
+                                             IsChecked="{Binding Speed, Converter={StaticResource NavSelected}, ConverterParameter=2, Mode=TwoWay}" />
+                                <RadioButton Content="快" Style="{StaticResource ChipRadio}" GroupName="DSpeed"
+                                             IsChecked="{Binding Speed, Converter={StaticResource NavSelected}, ConverterParameter=3, Mode=TwoWay}" />
+                            </WrapPanel>
+                            <TextBlock Text="遍与遍之间固定停 0.55 秒，不随设置变化"
+                                       Style="{StaticResource T.Caption}" Margin="0,10,0,0" TextWrapping="Wrap"
+                                       Opacity="0.8" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="4">
+                            <Button Content="开始听写" Style="{StaticResource Btn.Primary}" Height="56" FontSize="17"
+                                    Command="{Binding StartDictationCommand}" />
+                            <TextBlock Style="{StaticResource T.Caption}" Margin="0,10,0,0" TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       Text="听写时也可以完全不动手：停顿到了会自动读下一个" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- ==================== ② 听写中 ==================== -->
+        <Grid Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}">
+            <Border CornerRadius="24" BorderBrush="#D8E8FA" BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#F2F8FF" Offset="0" />
+                        <GradientStop Color="#FBFDFF" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+
+                <Grid Margin="26,18,26,20">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 顶部：只剩「结束听写」 -->
+                    <Grid Grid.Row="0">
+                        <Button Content="结束听写" Style="{StaticResource Btn.Ghost}" Height="34" HorizontalAlignment="Right"
+                                Command="{Binding FinishCommand}" />
+                    </Grid>
+
+                    <!-- 中间：圆环倒计时 -->
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Grid Width="300" Height="300" HorizontalAlignment="Center">
+                            <Ellipse Width="262" Height="262" Stroke="#E3EEFA" StrokeThickness="10" />
+                            <Path Data="{Binding RingGeometry}" Stretch="None"
+                                  HorizontalAlignment="Left" VerticalAlignment="Top"
+                                  Stroke="{StaticResource Brush.Primary}" StrokeThickness="10"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding CountdownLeft, StringFormat={}{0:0}}" FontSize="72"
+                                           FontWeight="Bold" HorizontalAlignment="Center"
+                                           Foreground="{StaticResource Brush.PrimaryDark}"
+                                           Visibility="{Binding IsCounting, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="🔊" FontSize="56" HorizontalAlignment="Center"
+                                           Visibility="{Binding IsSpeaking, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="秒" FontSize="13" Margin="0,-2,0,0" HorizontalAlignment="Center"
+                                           Foreground="{StaticResource Brush.TextSecondary}"
+                                           Visibility="{Binding IsCounting, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 圆环下方：剩余单词数（原来的"请写下这个单词"位置） -->
+                        <TextBlock Text="{Binding PositionText}" FontSize="22" FontWeight="Bold"
+                                   HorizontalAlignment="Center" Margin="0,18,0,0"
+                                   Foreground="{StaticResource Brush.PrimaryDark}" />
+                    </StackPanel>
+
+                    <!-- 底部：操作按钮 -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Content="← 上一个" Style="{StaticResource RunButton}" Background="Transparent"
+                                BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+                                Foreground="{StaticResource Brush.TextSecondary}"
+                                Command="{Binding PreviousCommand}" />
+                        <Button Style="{StaticResource RunButton}" Margin="12,0,0,0"
+                                Background="{StaticResource Brush.PrimarySoft}" BorderBrush="#BFDDFA" BorderThickness="1"
+                                Foreground="{StaticResource Brush.PrimaryDark}"
+                                Command="{Binding RepeatWordCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🔊" FontSize="16" VerticalAlignment="Center" />
+                                <TextBlock Text="重听" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Content="下一个 →" Style="{StaticResource Btn.Primary}" Height="58" MinWidth="200"
+                                FontSize="16" Margin="12,0,0,0" Command="{Binding NextCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ==================== ③ 回顾 ==================== -->
+        <Grid Visibility="{Binding IsReview, Converter={StaticResource BoolToVis}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Style="{StaticResource Card}" Padding="20,16" Margin="0,0,0,12">
+                <Grid>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="听写结束" FontSize="19" FontWeight="Bold"
+                                   Foreground="{StaticResource Brush.TextPrimary}" />
+                        <TextBlock Text="{Binding SummaryText}" Style="{StaticResource T.Caption}" Margin="0,5,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="换一批词" Style="{StaticResource Btn.Ghost}" Height="40" Padding="20,0"
+                                Command="{Binding BackToSetupCommand}" />
+                        <Button Content="再来一轮" Style="{StaticResource Btn.Primary}" Height="40" Padding="20,0"
+                                Margin="10,0,0,0" Command="{Binding RestartCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          svc:ScrollPan.Enabled="True">
+                <ItemsControl ItemsSource="{Binding ReviewWords}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Width="214" Margin="0,0,12,12" CornerRadius="16" Background="White"
+                                    BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" Padding="14,12">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Listened}" Value="False">
+                                                <Setter Property="Opacity" Value="0.45" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="34" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0" Width="26" Height="26" CornerRadius="13"
+                                            Background="{StaticResource Brush.PrimarySoft}" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding Number}" FontSize="11.5" FontWeight="Bold"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource Brush.Primary}" />
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Word}" FontSize="16" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Foreground="{StaticResource Brush.TextPrimary}" />
+                                        <TextBlock Text="{Binding Chinese}" FontSize="12" Margin="0,4,0,0"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Foreground="{StaticResource Brush.TextSecondary}" />
+                                        <TextBlock Text="{Binding UnitName}" FontSize="10.5" Margin="0,5,0,0"
+                                                   Opacity="0.7" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{StaticResource Brush.TextSecondary}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ==================== 语音准备遮罩 ==================== -->
+        <Border Background="#CCFFFFFF" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+            <Border Style="{StaticResource Card}" Width="420" Padding="26,24" HorizontalAlignment="Center"
+                    VerticalAlignment="Center" Effect="{StaticResource Shadow.Soft}">
+                <StackPanel>
+                    <TextBlock Text="{Binding BusyText}" FontSize="14" FontWeight="SemiBold"
+                               Foreground="{StaticResource Brush.TextPrimary}" TextAlignment="Center" />
+                    <ProgressBar Height="10" Margin="0,16,0,0" Maximum="1"
+                                 Value="{Binding BusyProgress, Mode=OneWay}" />
+                    <TextBlock Text="第一次听某个单元会先把语音合成到本机缓存，之后几乎零延迟"
+                               Style="{StaticResource T.Caption}" Margin="0,12,0,0" TextAlignment="Center"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- 状态提示（失败原因等） -->
+        <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{StaticResource Brush.Danger}"
+                   HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4"
+                   Visibility="{Binding StatusText, Converter={StaticResource EmptyToCollapsed}}" />
+    </Grid>
+</UserControl>

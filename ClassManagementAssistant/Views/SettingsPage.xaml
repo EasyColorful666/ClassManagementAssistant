@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:svc="clr-namespace:ClassManagementAssistant.Services"
              mc:Ignorable="d"
              d:DesignHeight="700" d:DesignWidth="1000"
              FontFamily="{StaticResource Font.Ui}">
@@ -41,7 +42,7 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" svc:ScrollPan.Enabled="True">
         <StackPanel MaxWidth="1080" HorizontalAlignment="Left">
 
             <!-- 班级信息 -->
@@ -130,12 +131,41 @@
                 </StackPanel>
             </Border>
 
+            <!-- 托盘与悬浮球 -->
+            <Border Style="{StaticResource Card}" Padding="22,18" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="托盘与悬浮球" Style="{StaticResource T.Section}" />
+                    <TextBlock Text="关掉主界面不会退出程序：仍留在系统托盘里，桌面悬浮球可以随时把界面唤回来"
+                               Style="{StaticResource T.Caption}" Margin="0,4,0,0" />
+
+                    <Border Background="#FBFCFE" CornerRadius="12" Padding="14,12" Margin="0,14,0,0"
+                            BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                        <StackPanel>
+                            <CheckBox Content="点关闭按钮时最小化到托盘（不退出程序）"
+                                      IsChecked="{Binding CloseToTray, Mode=TwoWay}"
+                                      FontSize="13" Foreground="{StaticResource Brush.TextPrimary}" />
+                            <TextBlock Text="关掉后班级数据仍在后台，随时可以继续加减分"
+                                       Style="{StaticResource T.Caption}" Margin="22,4,0,0" />
+
+                            <CheckBox Content="在桌面显示悬浮球" IsChecked="{Binding FloatingBallVisible, Mode=TwoWay}"
+                                      FontSize="13" Foreground="{StaticResource Brush.TextPrimary}" Margin="0,14,0,0" />
+                            <Grid Margin="22,4,0,0">
+                                <TextBlock Text="单击悬浮球打开主界面，按住不放可以拖到顺手的位置"
+                                           Style="{StaticResource T.Caption}" VerticalAlignment="Center" />
+                                <Button Content="放回屏幕右侧" Style="{StaticResource Btn.Chip}"
+                                        HorizontalAlignment="Right" Command="{Binding ResetBallPositionCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
             <!-- 数据管理 -->
             <Border Style="{StaticResource Card}" Padding="22,18" Margin="0,0,0,14">
                 <StackPanel>
                     <TextBlock Text="数据管理" Style="{StaticResource T.Section}" />
-                    <TextBlock Text="所有数据都保存在本机，建议每周备份一次" Style="{StaticResource T.Caption}"
-                               Margin="0,4,0,0" />
+                    <TextBlock Text="所有数据都保存在本机。建议每周导出一份数据文件；换电脑或重装时，用「导入数据文件」选中那个 zip 就能恢复"
+                               Style="{StaticResource T.Caption}" Margin="0,4,0,0" TextWrapping="Wrap" />
 
                     <Border Background="#FBFCFE" CornerRadius="12" Padding="14,10" Margin="0,14,0,0"
                             BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
@@ -152,10 +182,14 @@
 
                     <!-- 按钮多，用 WrapPanel：窗口窄时自动换行，不会把最后一个按钮挤出去 -->
                     <WrapPanel Margin="0,14,0,0">
-                        <Button Content="导出 Excel 报表" Style="{StaticResource Btn.Primary}"
+                        <Button Content="导出数据文件" Style="{StaticResource Btn.Primary}"
+                                ToolTip="把班级数据库、配置文件和积分报表打包成一个 zip，可拷贝到网盘或 U 盘"
+                                Margin="0,0,8,8" Command="{Binding ExportDataFileCommand}" />
+                        <Button Content="导入数据文件" Style="{StaticResource Btn.Ghost}"
+                                ToolTip="选一个之前导出的 zip 备份包（或 classdata.db）恢复数据；导入前会自动备份当前数据"
+                                Margin="0,0,8,8" Command="{Binding ImportDataFileCommand}" />
+                        <Button Content="导出 Excel 报表" Style="{StaticResource Btn.Ghost}"
                                 Margin="0,0,8,8" Command="{Binding ExportExcelCommand}" />
-                        <Button Content="备份数据与配置" Style="{StaticResource Btn.Ghost}"
-                                Margin="0,0,8,8" Command="{Binding BackupDatabaseCommand}" />
                         <Button Content="打开数据目录" Style="{StaticResource Btn.Ghost}"
                                 Margin="0,0,8,8" Command="{Binding OpenDataFolderCommand}" />
                         <Button Content="按流水重算积分" Style="{StaticResource Btn.Ghost}"
@@ -187,6 +221,24 @@
                         </TextBlock>
                         <TextBlock Text="C# · WPF · HandyControl · SQLite · ClosedXML · JSON 配置　—　完全离线，数据只保存在本机"
                                    Style="{StaticResource T.Caption}" Margin="0,4,0,0" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="检查更新" Style="{StaticResource Btn.Chip}"
+                                    Command="{Binding CheckUpdateCommand}" />
+                            <Button Content="下载新版本" Style="{StaticResource Btn.Primary}" Margin="8,0,0,0"
+                                    Command="{Binding OpenUpdateCommand}"
+                                    Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Text="{Binding UpdateStatus}" Style="{StaticResource T.Caption}"
+                                       Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,12,0,0" MaxWidth="560" HorizontalAlignment="Left">
+                            <TextBlock Text="更新检查地址（可留空，默认查 GitHub 最新发布；填 Vercel 接口可避开 GitHub 限流）"
+                                       Style="{StaticResource T.Caption}" TextWrapping="Wrap" />
+                            <TextBox Style="{StaticResource Input}" Margin="0,6,0,0"
+                                     Tag="例如：https://你的项目.vercel.app/api/latest"
+                                     Text="{Binding UpdateApiUrl, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
                     </StackPanel>
                     <Border HorizontalAlignment="Right" VerticalAlignment="Center" Width="42" Height="42"
                             CornerRadius="14" Background="{StaticResource Brush.PrimaryGradient}">

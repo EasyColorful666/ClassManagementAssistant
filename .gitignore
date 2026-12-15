@@ -55,7 +55,18 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+/.vs/
 /.vs/ClassManagementAssistant/CopilotIndices/18.11.1036.60925
 /.vs/ClassManagementAssistant.slnx
 /ClassManagementAssistant/.workbuddy/memory
 /ClassManagementAssistant/Properties/PublishProfiles
+/ClassManagementAssistant/ReleaseTools/连通测试.exe
+
+# 本地临时构建/部署产物
+obj-net8/
+bin-net8/
+vercel/.vercel/
+vercel/node_modules/
+piper-cache/
+stage/
+dist/

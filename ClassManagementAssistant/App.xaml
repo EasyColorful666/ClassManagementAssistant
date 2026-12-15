@@ -5,7 +5,8 @@
              xmlns:conv="clr-namespace:ClassManagementAssistant.Converters"
              xmlns:vm="clr-namespace:ClassManagementAssistant.ViewModels"
              xmlns:views="clr-namespace:ClassManagementAssistant.Views"
-             StartupUri="MainWindow.xaml">
+             StartupUri="MainWindow.xaml"
+             ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -38,6 +39,9 @@
             </DataTemplate>
             <DataTemplate DataType="{x:Type vm:RecordsViewModel}">
                 <views:RecordsPage />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DictationViewModel}">
+                <views:DictationPage />
             </DataTemplate>
             <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
                 <views:SettingsPage />
