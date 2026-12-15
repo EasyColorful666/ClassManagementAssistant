@@ -46,7 +46,7 @@ public partial class UnitChoice : ObservableObject
     private bool _isChecked = true;
 }
 
-/// <summary>单词勾选项</summary>
+/// <summary>单词勾选项（默认不勾选，全部显示，由老师自己挑词）</summary>
 public partial class WordChoice : ObservableObject
 {
     public WordChoice(WordEntry entry) => Entry = entry;
@@ -58,7 +58,7 @@ public partial class WordChoice : ObservableObject
     public bool HasChinese => !string.IsNullOrWhiteSpace(Entry.Chinese);
 
     [ObservableProperty]
-    private bool _isChecked = true;
+    private bool _isChecked;
 }
 
 /// <summary>回顾页的一行</summary>

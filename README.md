@@ -48,4 +48,4 @@ GitHub Actions（`.github/workflows/release.yml`）：
 
 ## 版本
 
-当前版本 **v1.2.5**：修复听写音频头尾截断/不清晰，新增自动检查更新（下载走 GitHub 加速），新增 GitHub Actions 单文件构建与 Vercel 更新接口。
+当前版本 **v1.2.6**：听写选词默认全部不勾选（全部显示，由老师自己挑词）；下载走 GitHub 加速；修复听写音频头尾截断/不清晰；新增自动检查更新与 Vercel 更新接口。
