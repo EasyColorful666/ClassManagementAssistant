@@ -118,7 +118,8 @@ jobs:
             }
             Copy-Item 'piper-cache' "$stage/piper" -Recurse -Force
 
-            $zip = "dist/班级管理助手_v${ver}_$($t.label)_单文件版.zip"
+            # 用 ASCII 文件名：中文名经过 upload-artifact/download-artifact 会被截成 "_v1.2.4_32._.zip"
+            $zip = "dist/ClassManagementAssistant_v${ver}_$($t.rid).zip"
             if (Test-Path $zip) { Remove-Item $zip -Force }
             if (Test-Path $seven) {
               & $seven a -tzip -mm=Deflate -mx=3 $zip "$stage/*" | Out-Null
@@ -133,14 +134,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ClassManagementAssistant-v${{ steps.ver.outputs.version }}-win-x64
-          path: dist/班级管理助手_v${{ steps.ver.outputs.version }}_64位_单文件版.zip
+          path: dist/ClassManagementAssistant_v${{ steps.ver.outputs.version }}_win-x64.zip
           retention-days: 30
 
       - name: Upload win-x86 artifact
         uses: actions/upload-artifact@v4
         with:
           name: ClassManagementAssistant-v${{ steps.ver.outputs.version }}-win-x86
-          path: dist/班级管理助手_v${{ steps.ver.outputs.version }}_32位_单文件版.zip
+          path: dist/ClassManagementAssistant_v${{ steps.ver.outputs.version }}_win-x86.zip
           retention-days: 30
 
   release:

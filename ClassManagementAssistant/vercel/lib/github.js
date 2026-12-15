@@ -36,12 +36,14 @@ export function normalizeArch(value) {
 /** 从文件名 / 产物名里判断是 64 位还是 32 位 */
 export function archOf(name) {
   const s = String(name || '').toLowerCase();
-  if (s.includes('x64') || s.includes('amd64') || s.includes('64位') || s.includes('win-x64') || s.includes('x86_64')) {
+  if (/(^|[^a-z0-9])(x64|amd64|win-x64|x86_64|64位|64bit|64-bit)([^a-z0-9]|$)/.test(s)) {
     return 'x64';
   }
-  if (s.includes('x86') || s.includes('32位') || s.includes('win-x86') || s.includes('ia32')) {
+  if (/(^|[^a-z0-9])(x86|i386|win32|win-x86|32位|32bit|32-bit)([^a-z0-9]|$)/.test(s)) {
     return 'x86';
   }
+  if (s.includes('x64') || s.includes('amd64') || s.includes('64位')) return 'x64';
+  if (s.includes('x86') || s.includes('32位')) return 'x86';
   return '';
 }
 
