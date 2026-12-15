@@ -10,7 +10,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>ClassManagementAssistant</RootNamespace>
     <AssemblyName>ClassManagementAssistant</AssemblyName>
-    <Version>1.2.4</Version>
+    <Version>1.2.5</Version>
     <Product>班级管理助手</Product>
     <AssemblyTitle>班级管理助手</AssemblyTitle>
     <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>

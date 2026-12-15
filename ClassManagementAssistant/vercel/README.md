@@ -27,11 +27,16 @@
 | 变量 | 必填 | 默认值 | 说明 |
 |---|---|---|---|
 | `GITHUB_TOKEN` | 否 | 空 | 回退读取 Actions 产物、提高 GitHub API 限流额度时需要；公开仓库经典 Token 勾 `public_repo` 即可 |
+| `GH_PROXY` | 否 | `https://v4.gh-proxy.org/` | GitHub Release 下载加速前缀；填 `https://v4.gh-proxy.org/` 等 ghproxy 系地址，留空则返回 GitHub 原始直链 |
 | `GITHUB_OWNER` | 否 | `EasyColorful666` | 仓库所有者 |
 | `GITHUB_REPO` | 否 | `ClassManagementAssistant` | 仓库名 |
 | `GITHUB_WORKFLOW` | 否 | `release.yml` | Actions 工作流文件名 |
 
 4. Deploy 后得到 `https://<你的项目>.vercel.app`。
+
+> 下载加速：接口返回的 Release 资产链接会自动套上 `GH_PROXY` 前缀（例如
+> `https://v4.gh-proxy.org/https://github.com/.../releases/download/...`），
+> 浏览器和应用内下载都会走加速节点；Actions 产物回退链路由 GitHub 临时签名地址提供，不受该前缀影响。
 
 ### 方式二：Vercel CLI
 

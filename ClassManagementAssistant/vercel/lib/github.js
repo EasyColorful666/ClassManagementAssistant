@@ -6,7 +6,27 @@ export const REPO = (process.env.GITHUB_REPO || 'ClassManagementAssistant').trim
 export const WORKFLOW_FILE = (process.env.GITHUB_WORKFLOW || 'release.yml').trim();
 export const TOKEN = (process.env.GITHUB_TOKEN || '').trim();
 
+/**
+ * GitHub Release 下载加速前缀（ghproxy 系规则：前缀 + 原始 GitHub 链接）。
+ * 默认 https://v4.gh-proxy.org/ ；配 GH_PROXY 可换节点 / 留空关闭加速。
+ */
+export const GH_PROXY = (() => {
+  const raw = process.env.GH_PROXY === undefined ? 'https://v4.gh-proxy.org/' : process.env.GH_PROXY;
+  const v = String(raw).trim();
+  if (!v) return '';
+  return v.endsWith('/') ? v : `${v}/`;
+})();
+
 const API = 'https://api.github.com';
+
+/** 给 GitHub 下载链接套加速前缀；非 GitHub 链接、已套过前缀的不重复处理 */
+export function withProxy(url) {
+  const u = String(url || '').trim();
+  if (!u || !GH_PROXY) return u;
+  if (u.startsWith(GH_PROXY)) return u;
+  if (!/^https:\/\/(www\.)?github\.com\//i.test(u)) return u;
+  return GH_PROXY + u;
+}
 
 /** 允许任意来源读取（App 或浏览器直接请求） */
 export function setCors(res) {
@@ -90,7 +110,7 @@ export async function fetchLatestRelease() {
     .map((a) => ({
       name: a.name,
       size: a.size || 0,
-      url: a.browser_download_url,
+      url: withProxy(a.browser_download_url),
       arch: archOf(a.name),
     }))
     .filter((a) => a.url);

@@ -37,6 +37,7 @@ GitHub Actions（`.github/workflows/release.yml`）：
 
 - 客户端：启动后后台查询最新版本，发现新版本才询问下载；也可在「设置 → 关于 → 检查更新」手动检查。
 - 更新源：默认直接查 GitHub 最新 Release；在「设置 → 关于 → 更新检查地址」填入 Vercel 接口地址即可走自建接口。
+- 下载加速：返回的 Release 下载链接统一套 `https://v4.gh-proxy.org/` 前缀（Vercel 侧可用环境变量 `GH_PROXY` 更换/关闭），客户端解析 GitHub 直链时同样自动套前缀。
 - Vercel 接口见 [`vercel/`](vercel/README.md)，部署时 Root Directory 选 `vercel`：
 
 | 接口 | 说明 |
@@ -47,4 +48,4 @@ GitHub Actions（`.github/workflows/release.yml`）：
 
 ## 版本
 
-当前版本 **v1.2.4**：修复听写音频头尾截断/不清晰，新增自动检查更新，新增 GitHub Actions 单文件构建与 Vercel 更新接口。
+当前版本 **v1.2.5**：修复听写音频头尾截断/不清晰，新增自动检查更新（下载走 GitHub 加速），新增 GitHub Actions 单文件构建与 Vercel 更新接口。

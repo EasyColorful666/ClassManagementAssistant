@@ -34,6 +34,21 @@ public static class UpdateService
     public const string DefaultGitHubLatestApi =
         $"https://api.github.com/repos/{GitHubOwner}/{GitHubRepo}/releases/latest";
 
+    /// <summary>GitHub Release 下载加速前缀（ghproxy 规则：前缀 + 原始链接）</summary>
+    public const string GitHubProxy = "https://v4.gh-proxy.org/";
+
+    /// <summary>给 GitHub 下载链接套加速前缀；非 GitHub 链接、已套过前缀的不重复处理</summary>
+    public static string WithProxy(string? url)
+    {
+        var u = (url ?? "").Trim();
+        if (u.Length == 0) return u;
+        if (u.StartsWith(GitHubProxy, StringComparison.OrdinalIgnoreCase)) return u;
+        if (!u.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase)
+            && !u.StartsWith("https://www.github.com/", StringComparison.OrdinalIgnoreCase))
+            return u;
+        return GitHubProxy + u;
+    }
+
     private static readonly HttpClient Http = CreateClient();
 
     private static HttpClient CreateClient()
@@ -115,7 +130,7 @@ public static class UpdateService
             var tag = FirstString(root, "tag", "tag_name") ?? ("v" + version);
             var notes = FirstString(root, "notes", "body", "changelog") ?? "";
             var htmlUrl = FirstString(root, "html_url", "htmlUrl", "releaseUrl", "pageUrl") ?? "";
-            var downloadUrl = FirstString(root, "downloadUrl", "download_url", "url") ?? "";
+            var downloadUrl = WithProxy(FirstString(root, "downloadUrl", "download_url", "url") ?? "");
             var source = FirstString(root, "source") ?? "";
 
             var assets = new List<UpdateAsset>();
@@ -127,7 +142,7 @@ public static class UpdateService
                 {
                     if (item.ValueKind != JsonValueKind.Object) continue;
                     var name = FirstString(item, "name", "filename") ?? "";
-                    var assetUrl = FirstString(item, "browser_download_url", "url", "downloadUrl", "download_url") ?? "";
+                    var assetUrl = WithProxy(FirstString(item, "browser_download_url", "url", "downloadUrl", "download_url") ?? "");
                     if (string.IsNullOrWhiteSpace(assetUrl)) continue;
                     var size = FirstLong(item, "size", "sizeBytes");
                     var arch = DetectArch(FirstString(item, "arch") ?? "", name);
@@ -166,7 +181,7 @@ public static class UpdateService
                     }
 
                     if (string.IsNullOrWhiteSpace(url)) continue;
-                    assets.Add(new UpdateAsset(arch, name, size, url));
+                    assets.Add(new UpdateAsset(arch, name, size, WithProxy(url)));
                 }
             }
 
